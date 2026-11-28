@@ -2,9 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { createServerApi } from "@/lib/api";
-import { persistSession, toTokenPair, validationFailure } from "@/lib/auth/action-helpers";
-import { fromProblem, networkFailure, type ActionFailure } from "@/lib/auth/problem";
-import { safeReturnUrl } from "@/lib/auth/return-url";
+import { persistSession, toTokenPair, validationFailure } from "@stackshop/auth/server";
+import { fromProblem, networkFailure, type ActionFailure } from "@stackshop/auth";
+import { safeReturnUrl } from "@stackshop/auth";
 import { registerSchema, type RegisterInput } from "@/lib/schemas/auth";
 
 /**

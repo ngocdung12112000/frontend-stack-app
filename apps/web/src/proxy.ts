@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AT_COOKIE, REFRESHED_COOKIE } from "@/lib/auth/cookie-options";
-import { decideProxyAction } from "@/lib/auth/proxy-decision";
+import { AT_COOKIE, REFRESHED_COOKIE, decideProxyAction, protectPrefixes } from "@stackshop/auth";
+
+const policy = protectPrefixes(["/account", "/checkout"]);
 
 /**
  * Next 16 `proxy` (formerly middleware). Cheap and network-free: it only inspects the `at`
@@ -8,13 +9,16 @@ import { decideProxyAction } from "@/lib/auth/proxy-decision";
  * itself happens in GET /api/auth/refresh because `rt` is scoped to /api/auth.
  */
 export function proxy(request: NextRequest) {
-  const decision = decideProxyAction({
-    pathname: request.nextUrl.pathname,
-    search: request.nextUrl.search,
-    accessToken: request.cookies.get(AT_COOKIE)?.value,
-    justRefreshed: request.cookies.has(REFRESHED_COOKIE),
-    nowSeconds: Math.floor(Date.now() / 1000),
-  });
+  const decision = decideProxyAction(
+    {
+      pathname: request.nextUrl.pathname,
+      search: request.nextUrl.search,
+      accessToken: request.cookies.get(AT_COOKIE)?.value,
+      justRefreshed: request.cookies.has(REFRESHED_COOKIE),
+      nowSeconds: Math.floor(Date.now() / 1000),
+    },
+    policy,
+  );
   if (decision.action === "redirect") {
     return NextResponse.redirect(new URL(decision.to, request.nextUrl));
   }

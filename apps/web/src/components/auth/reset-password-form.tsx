@@ -57,9 +57,7 @@ export function ResetPasswordForm({ email, token }: { email: string; token: stri
               <FormControl>
                 <Input type="password" autoComplete="new-password" {...field} />
               </FormControl>
-              <FormDescription>
-                At least 8 characters, with a letter and a number.
-              </FormDescription>
+              <FormDescription>At least 8 characters, with a letter and a number.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -80,7 +78,10 @@ export function ResetPasswordForm({ email, token }: { email: string; token: stri
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Saving..." : "Set new password"}
         </Button>
-        <Link href="/forgot-password" className="text-center text-sm text-muted-foreground underline">
+        <Link
+          href="/forgot-password"
+          className="text-center text-sm text-muted-foreground underline"
+        >
           Request a new link
         </Link>
       </form>

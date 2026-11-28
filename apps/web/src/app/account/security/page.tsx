@@ -7,8 +7,8 @@ import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { LogoutForm } from "@/components/auth/logout-form";
 import { ResendConfirmationButton } from "@/components/auth/resend-confirmation";
 import { SessionsList } from "@/components/auth/sessions-list";
-import { refreshUrl } from "@/lib/auth/return-url";
-import { createAuthedApi } from "@/lib/auth/session";
+import { refreshUrl } from "@stackshop/auth";
+import { createAuthedApi } from "@stackshop/auth/server";
 
 export const metadata: Metadata = { title: "Security" };
 

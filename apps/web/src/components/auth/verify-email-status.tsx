@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle, Button } from "@stackshop/ui";
 import { confirmEmailAction } from "@/app/(auth)/verify-email/actions";
-import { refreshUrl } from "@/lib/auth/return-url";
+import { refreshUrl } from "@stackshop/auth";
 
 type State = { status: "pending" } | { status: "done" } | { status: "error"; message: string };
 

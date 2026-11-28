@@ -1,8 +1,8 @@
 "use server";
 
 import { createServerApi } from "@/lib/api";
-import { validationFailure } from "@/lib/auth/action-helpers";
-import { fromProblem, networkFailure, type ActionResult } from "@/lib/auth/problem";
+import { validationFailure } from "@stackshop/auth/server";
+import { fromProblem, networkFailure, type ActionResult } from "@stackshop/auth";
 import { resetPasswordSchema, type ResetPasswordInput } from "@/lib/schemas/auth";
 
 export async function resetPasswordAction(input: ResetPasswordInput): Promise<ActionResult> {

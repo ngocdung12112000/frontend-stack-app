@@ -2,10 +2,10 @@
 import { http, HttpResponse } from "msw";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
-import { makeJwt } from "@/mocks/jwt";
+import { makeJwt } from "@stackshop/auth/testing";
 import { problem } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
-import { resetRefreshCache } from "@/lib/auth/refresh";
+import { resetRefreshCache } from "@stackshop/auth/server";
 import { GET } from "./route";
 
 const base = process.env.API_BASE_URL || "http://localhost:5000";

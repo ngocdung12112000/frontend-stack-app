@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Button } from "@stackshop/ui";
 import { mainNav, siteConfig } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { Suspense } from "react";
+import { CategoryMenu, MobileNavWithCategories } from "./category-menu";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
 
@@ -10,7 +12,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
-        <MobileNav />
+        <Suspense fallback={<MobileNav />}>
+          <MobileNavWithCategories />
+        </Suspense>
         <Link
           href="/"
           className="rounded-md text-lg font-bold tracking-tight focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -29,6 +33,10 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
+
+        <Suspense fallback={null}>
+          <CategoryMenu />
+        </Suspense>
 
         {/* Placeholder: real search (F05) replaces this. */}
         <div role="search" className="relative ml-auto hidden w-full max-w-sm sm:block">

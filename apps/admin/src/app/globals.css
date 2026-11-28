@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "@stackshop/ui/styles.css";
+
+/* Tailwind skips node_modules (workspace symlinks), so scan the UI package sources explicitly. */
+@source "../../../../packages/ui/src";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}

@@ -1,7 +1,9 @@
-import { getProducts } from "@/lib/products";
+import { getProducts } from "@/lib/catalog";
+import { ProductCard, ProductCardSkeleton } from "./product-card";
 
-export async function ProductList() {
-  const result = await getProducts();
+/** Home page product grid (newest first). Never throws: the gateway may be down. */
+export async function ProductList({ pageSize = 8 }: { pageSize?: number } = {}) {
+  const result = await getProducts({ sort: "newest", page: 1, pageSize });
 
   if (!result.ok) {
     return (
@@ -17,24 +19,25 @@ export async function ProductList() {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {items.map((p) => (
-        <li key={p.id} className="rounded-lg border p-4 text-left">
-          <p className="font-medium">{p.name}</p>
-          <p className="text-sm text-muted-foreground">
-            {p.price} {p.currency}
-          </p>
+        <li key={p.id}>
+          <ProductCard product={p} />
         </li>
       ))}
     </ul>
   );
 }
 
-export function ProductListSkeleton() {
+export function ProductListSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div aria-hidden="true" className="grid animate-pulse gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-20 rounded-lg bg-muted" />
+    <div
+      className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+      role="status"
+      aria-label="Loading products"
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <ProductCardSkeleton key={i} />
       ))}
     </div>
   );

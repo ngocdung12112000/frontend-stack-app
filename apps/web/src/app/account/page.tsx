@@ -5,8 +5,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader } from "@stackshop/ui";
 import { LogoutForm } from "@/components/auth/logout-form";
-import { refreshUrl } from "@/lib/auth/return-url";
-import { createAuthedApi } from "@/lib/auth/session";
+import { refreshUrl } from "@stackshop/auth";
+import { createAuthedApi } from "@stackshop/auth/server";
 
 export const metadata: Metadata = { title: "Profile" };
 

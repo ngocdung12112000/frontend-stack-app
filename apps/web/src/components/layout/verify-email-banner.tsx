@@ -1,7 +1,7 @@
 import { MailWarning } from "lucide-react";
 import { Suspense } from "react";
 import { ResendConfirmationButton } from "@/components/auth/resend-confirmation";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser } from "@stackshop/auth/server";
 
 /** Presentational part, kept separate so it can be tested without cookies. */
 export function VerifyEmailBannerView({ email }: { email: string }) {

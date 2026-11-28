@@ -4,8 +4,8 @@ import { Monitor } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button } from "@stackshop/ui";
 import { revokeSessionAction } from "@/app/account/security/actions";
-import { SESSION_EXPIRED } from "@/lib/auth/problem";
-import { refreshUrl } from "@/lib/auth/return-url";
+import { SESSION_EXPIRED } from "@stackshop/auth";
+import { refreshUrl } from "@stackshop/auth";
 import { FormAlert } from "./form-utils";
 
 export type SessionRow = {
@@ -57,7 +57,10 @@ export function SessionsList({ sessions }: { sessions: SessionRow[] }) {
             className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
           >
             <div className="flex min-w-0 items-start gap-3">
-              <Monitor className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <Monitor
+                className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
               <div className="min-w-0 text-sm">
                 <p className="truncate font-medium">{s.userAgent || "Unknown device"}</p>
                 <p className="text-muted-foreground">
