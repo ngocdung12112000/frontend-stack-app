@@ -57,7 +57,49 @@ export function problem(status: number, code: string, extra: Record<string, unkn
   );
 }
 
+export const mockAddress: Schemas["AddressDto"] = {
+  id: "0197a2b0-0000-7000-8000-0000000000b1",
+  recipientName: "Ada Lovelace",
+  phone: "+84901234567",
+  line1: "1 Main St",
+  line2: null,
+  ward: null,
+  district: null,
+  city: "Hanoi",
+  countryCode: "VN",
+  postalCode: null,
+  isDefault: true,
+  createdAt: "2026-11-02T10:00:00Z",
+  updatedAt: "2026-11-02T10:00:00Z",
+};
+
 export const identityHandlers = [
+  http.get(`${base}/api/v1/addresses`, () => HttpResponse.json([mockAddress])),
+  http.post(`${base}/api/v1/addresses`, async ({ request }) =>
+    HttpResponse.json(
+      {
+        ...mockAddress,
+        ...((await request.json()) as object),
+        id: "0197a2b0-0000-7000-8000-0000000000b2",
+      },
+      { status: 201 },
+    ),
+  ),
+  http.put(`${base}/api/v1/addresses/:id`, async ({ request, params }) =>
+    HttpResponse.json({
+      ...mockAddress,
+      ...((await request.json()) as object),
+      id: String(params.id),
+    }),
+  ),
+  http.delete(`${base}/api/v1/addresses/:id`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${base}/api/v1/addresses/:id/default`, ({ params }) =>
+    HttpResponse.json({ ...mockAddress, id: String(params.id), isDefault: true }),
+  ),
+  http.patch(`${base}/api/v1/users/me`, async ({ request }) =>
+    HttpResponse.json({ ...mockProfile, ...((await request.json()) as object) }),
+  ),
+  http.delete(`${base}/api/v1/users/me`, () => new HttpResponse(null, { status: 202 })),
   http.post(`${base}/api/v1/auth/register`, () =>
     HttpResponse.json({ userId: mockUser.id } satisfies Schemas["RegisterResponse"], {
       status: 201,

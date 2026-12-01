@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button, Skeleton } from "@stackshop/ui";
+import { AccountDeletedNotice } from "@/components/account/account-deleted-notice";
 import { ProductList, ProductListSkeleton } from "@/components/catalog/product-list";
 import { getCategoryTree } from "@/lib/catalog";
 
 export default function HomePage() {
   return (
     <>
+      <Suspense fallback={null}>
+        <AccountDeletedNotice />
+      </Suspense>
       <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 py-16 text-center sm:px-6 sm:py-24">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Welcome to StackShop</h1>
         <p className="text-lg text-muted-foreground">

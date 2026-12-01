@@ -6,6 +6,7 @@ import { cn } from "@stackshop/ui";
 
 const items = [
   { href: "/account", label: "Profile" },
+  { href: "/account/addresses", label: "Addresses" },
   { href: "/account/security", label: "Security" },
 ] as const;
 

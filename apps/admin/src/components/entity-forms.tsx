@@ -125,7 +125,7 @@ function DeleteButton({
   );
 }
 
-export function BrandForm({ brand }: { brand?: Brand }) {
+export function BrandForm({ brand, readOnly = false }: { brand?: Brand; readOnly?: boolean }) {
   const router = useRouter();
   const conflict = useConflict();
   const [version, setVersion] = useState(brand?.version ?? 0);
@@ -165,86 +165,90 @@ export function BrandForm({ brand }: { brand?: Brand }) {
 
   return (
     <Form {...form}>
-      <form onSubmit={onSubmit} noValidate className="grid max-w-xl gap-4">
-        <FormAlert message={formError} />
-        {saved && (
-          <Alert variant="success" role="status">
-            <AlertDescription>Saved.</AlertDescription>
-          </Alert>
-        )}
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Name</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+      <form onSubmit={onSubmit} noValidate className="max-w-xl">
+        <fieldset disabled={readOnly} className="m-0 grid min-w-0 gap-4 border-0 p-0">
+          <FormAlert message={formError} />
+          {saved && (
+            <Alert variant="success" role="status">
+              <AlertDescription>Saved.</AlertDescription>
+            </Alert>
           )}
-        />
-        <FormField
-          control={form.control}
-          name="slug"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Slug</FormLabel>
-              <FormControl>
-                <Input placeholder="generated from the name" {...field} />
-              </FormControl>
-              <FormDescription>Editable; changes the storefront brand URL.</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="logoUrl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Logo URL</FormLabel>
-              <FormControl>
-                <Input placeholder="https://..." {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="isActive"
-          render={({ field }) => (
-            <FormItem className="flex items-center gap-2">
-              <FormControl>
-                <input
-                  type="checkbox"
-                  className="size-4"
-                  checked={field.value}
-                  onChange={(e) => field.onChange(e.target.checked)}
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="slug"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Slug</FormLabel>
+                <FormControl>
+                  <Input placeholder="generated from the name" {...field} />
+                </FormControl>
+                <FormDescription>Editable; changes the storefront brand URL.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="logoUrl"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Logo URL</FormLabel>
+                <FormControl>
+                  <Input placeholder="https://..." {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="isActive"
+            render={({ field }) => (
+              <FormItem className="flex items-center gap-2">
+                <FormControl>
+                  <input
+                    type="checkbox"
+                    className="size-4"
+                    checked={field.value}
+                    onChange={(e) => field.onChange(e.target.checked)}
+                  />
+                </FormControl>
+                <FormLabel>Active</FormLabel>
+              </FormItem>
+            )}
+          />
+          {!readOnly && (
+            <div className="flex gap-2">
+              <Button type="submit" disabled={pending} aria-busy={pending}>
+                {pending ? "Saving..." : brand?.id ? "Save changes" : "Create brand"}
+              </Button>
+              {brand?.id && (
+                <DeleteButton
+                  label={`brand "${brand.name}"`}
+                  onDelete={() => deleteBrandAction(brand.id as string, version)}
+                  onDone={() => {
+                    router.push("/brands");
+                    router.refresh();
+                  }}
                 />
-              </FormControl>
-              <FormLabel>Active</FormLabel>
-            </FormItem>
+              )}
+            </div>
           )}
-        />
-        <div className="flex gap-2">
-          <Button type="submit" disabled={pending} aria-busy={pending}>
-            {pending ? "Saving..." : brand?.id ? "Save changes" : "Create brand"}
-          </Button>
-          {brand?.id && (
-            <DeleteButton
-              label={`brand "${brand.name}"`}
-              onDelete={() => deleteBrandAction(brand.id as string, version)}
-              onDone={() => {
-                router.push("/brands");
-                router.refresh();
-              }}
-            />
-          )}
-        </div>
-        {conflict.dialog}
+          {conflict.dialog}
+        </fieldset>
       </form>
     </Form>
   );
@@ -255,7 +259,9 @@ const ATTRIBUTE_TYPES = ["text", "number", "bool", "enum"] as const;
 export function CategoryForm({
   category,
   parents,
+  readOnly = false,
 }: {
+  readOnly?: boolean;
   category?: Category;
   /** Candidate parents for creation (levels 1-2; the API caps depth at 3). */
   parents: Category[];
@@ -320,293 +326,297 @@ export function CategoryForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={onSubmit} noValidate className="grid max-w-3xl gap-4">
-        <FormAlert message={formError} />
-        {saved && (
-          <Alert variant="success" role="status">
-            <AlertDescription>Saved.</AlertDescription>
-          </Alert>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Name</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="slug"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Slug</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="generated from the name"
-                    readOnly={editing}
-                    aria-readonly={editing}
-                    {...field}
-                  />
-                </FormControl>
-                <FormDescription>
-                  {editing
-                    ? "Fixed after creation."
-                    : "Leave empty to generate it. Cannot be changed later."}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="parentId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Parent</FormLabel>
-                <FormControl>
-                  <NativeSelect {...field} disabled={editing}>
-                    <option value="">None (top level)</option>
-                    {parents
-                      .filter((p) => (p.level ?? 1) < 3)
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {"  ".repeat(Math.max(0, (p.level ?? 1) - 1))}
-                          {p.name}
-                        </option>
-                      ))}
-                  </NativeSelect>
-                </FormControl>
-                <FormDescription>Up to 3 levels. Fixed after creation.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="sort"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Sort order</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={field.value}
-                    onChange={(e) => field.onChange(e.target.valueAsNumber || 0)}
-                    onBlur={field.onBlur}
-                    ref={field.ref}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-        <FormField
-          control={form.control}
-          name="isActive"
-          render={({ field }) => (
-            <FormItem className="flex items-center gap-2">
-              <FormControl>
-                <input
-                  type="checkbox"
-                  className="size-4"
-                  checked={field.value}
-                  onChange={(e) => field.onChange(e.target.checked)}
-                />
-              </FormControl>
-              <FormLabel>Active (visible in the storefront menu)</FormLabel>
-            </FormItem>
+      <form onSubmit={onSubmit} noValidate className="max-w-3xl">
+        <fieldset disabled={readOnly} className="m-0 grid min-w-0 gap-4 border-0 p-0">
+          <FormAlert message={formError} />
+          {saved && (
+            <Alert variant="success" role="status">
+              <AlertDescription>Saved.</AlertDescription>
+            </Alert>
           )}
-        />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="slug"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Slug</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="generated from the name"
+                      readOnly={editing}
+                      aria-readonly={editing}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {editing
+                      ? "Fixed after creation."
+                      : "Leave empty to generate it. Cannot be changed later."}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="parentId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Parent</FormLabel>
+                  <FormControl>
+                    <NativeSelect {...field} disabled={editing}>
+                      <option value="">None (top level)</option>
+                      {parents
+                        .filter((p) => (p.level ?? 1) < 3)
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {"  ".repeat(Math.max(0, (p.level ?? 1) - 1))}
+                            {p.name}
+                          </option>
+                        ))}
+                    </NativeSelect>
+                  </FormControl>
+                  <FormDescription>Up to 3 levels. Fixed after creation.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="sort"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Sort order</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={field.value}
+                      onChange={(e) => field.onChange(e.target.valueAsNumber || 0)}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <FormField
+            control={form.control}
+            name="isActive"
+            render={({ field }) => (
+              <FormItem className="flex items-center gap-2">
+                <FormControl>
+                  <input
+                    type="checkbox"
+                    className="size-4"
+                    checked={field.value}
+                    onChange={(e) => field.onChange(e.target.checked)}
+                  />
+                </FormControl>
+                <FormLabel>Active (visible in the storefront menu)</FormLabel>
+              </FormItem>
+            )}
+          />
 
-        <fieldset className="grid gap-3 rounded-lg border p-4">
-          <legend className="px-1 text-sm font-medium">Attribute schema</legend>
-          <p className="text-sm text-muted-foreground">
-            Products in this category get a form generated from these attributes. Existing products
-            are not re-validated when the schema changes.
-          </p>
-          {attrs.fields.map((f, i) => {
-            const type = watchedAttrs?.[i]?.type;
-            return (
-              <div key={f.id} className="grid gap-3 rounded-md border p-3 sm:grid-cols-6">
-                <FormField
-                  control={form.control}
-                  name={`attributeSchema.${i}.key`}
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>Key</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name={`attributeSchema.${i}.label`}
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>Label</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name={`attributeSchema.${i}.type`}
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>Type</FormLabel>
-                      <FormControl>
-                        <NativeSelect {...field}>
-                          {ATTRIBUTE_TYPES.map((t) => (
-                            <option key={t} value={t}>
-                              {t}
-                            </option>
-                          ))}
-                        </NativeSelect>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name={`attributeSchema.${i}.unit`}
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>Unit</FormLabel>
-                      <FormControl>
-                        <Input {...field} value={field.value ?? ""} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                {type === "enum" && (
+          <fieldset className="grid gap-3 rounded-lg border p-4">
+            <legend className="px-1 text-sm font-medium">Attribute schema</legend>
+            <p className="text-sm text-muted-foreground">
+              Products in this category get a form generated from these attributes. Existing
+              products are not re-validated when the schema changes.
+            </p>
+            {attrs.fields.map((f, i) => {
+              const type = watchedAttrs?.[i]?.type;
+              return (
+                <div key={f.id} className="grid gap-3 rounded-md border p-3 sm:grid-cols-6">
                   <FormField
                     control={form.control}
-                    name={`attributeSchema.${i}.options`}
+                    name={`attributeSchema.${i}.key`}
                     render={({ field }) => (
-                      <FormItem className="sm:col-span-4">
-                        <FormLabel>Allowed values (comma separated)</FormLabel>
+                      <FormItem className="sm:col-span-2">
+                        <FormLabel>Key</FormLabel>
                         <FormControl>
-                          <Input
-                            value={(field.value ?? []).join(", ")}
-                            onChange={(e) =>
-                              field.onChange(
-                                e.target.value
-                                  .split(",")
-                                  .map((s) => s.trim())
-                                  .filter(Boolean),
-                              )
-                            }
-                          />
+                          <Input {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                )}
-                <div className="flex flex-wrap items-center gap-4 sm:col-span-6">
                   <FormField
                     control={form.control}
-                    name={`attributeSchema.${i}.required`}
+                    name={`attributeSchema.${i}.label`}
                     render={({ field }) => (
-                      <FormItem className="flex items-center gap-2">
+                      <FormItem className="sm:col-span-2">
+                        <FormLabel>Label</FormLabel>
                         <FormControl>
-                          <input
-                            type="checkbox"
-                            className="size-4"
-                            checked={field.value}
-                            onChange={(e) => field.onChange(e.target.checked)}
-                          />
+                          <Input {...field} />
                         </FormControl>
-                        <FormLabel>Required</FormLabel>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
                   <FormField
                     control={form.control}
-                    name={`attributeSchema.${i}.filterable`}
+                    name={`attributeSchema.${i}.type`}
                     render={({ field }) => (
-                      <FormItem className="flex items-center gap-2">
+                      <FormItem className="sm:col-span-2">
+                        <FormLabel>Type</FormLabel>
                         <FormControl>
-                          <input
-                            type="checkbox"
-                            className="size-4"
-                            checked={field.value}
-                            onChange={(e) => field.onChange(e.target.checked)}
-                          />
+                          <NativeSelect {...field}>
+                            {ATTRIBUTE_TYPES.map((t) => (
+                              <option key={t} value={t}>
+                                {t}
+                              </option>
+                            ))}
+                          </NativeSelect>
                         </FormControl>
-                        <FormLabel>Filterable</FormLabel>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="ml-auto"
-                    onClick={() => attrs.remove(i)}
-                    aria-label={`Remove attribute ${i + 1}`}
-                  >
-                    <Trash2 aria-hidden="true" /> Remove
-                  </Button>
+                  <FormField
+                    control={form.control}
+                    name={`attributeSchema.${i}.unit`}
+                    render={({ field }) => (
+                      <FormItem className="sm:col-span-2">
+                        <FormLabel>Unit</FormLabel>
+                        <FormControl>
+                          <Input {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  {type === "enum" && (
+                    <FormField
+                      control={form.control}
+                      name={`attributeSchema.${i}.options`}
+                      render={({ field }) => (
+                        <FormItem className="sm:col-span-4">
+                          <FormLabel>Allowed values (comma separated)</FormLabel>
+                          <FormControl>
+                            <Input
+                              value={(field.value ?? []).join(", ")}
+                              onChange={(e) =>
+                                field.onChange(
+                                  e.target.value
+                                    .split(",")
+                                    .map((s) => s.trim())
+                                    .filter(Boolean),
+                                )
+                              }
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                  <div className="flex flex-wrap items-center gap-4 sm:col-span-6">
+                    <FormField
+                      control={form.control}
+                      name={`attributeSchema.${i}.required`}
+                      render={({ field }) => (
+                        <FormItem className="flex items-center gap-2">
+                          <FormControl>
+                            <input
+                              type="checkbox"
+                              className="size-4"
+                              checked={field.value}
+                              onChange={(e) => field.onChange(e.target.checked)}
+                            />
+                          </FormControl>
+                          <FormLabel>Required</FormLabel>
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name={`attributeSchema.${i}.filterable`}
+                      render={({ field }) => (
+                        <FormItem className="flex items-center gap-2">
+                          <FormControl>
+                            <input
+                              type="checkbox"
+                              className="size-4"
+                              checked={field.value}
+                              onChange={(e) => field.onChange(e.target.checked)}
+                            />
+                          </FormControl>
+                          <FormLabel>Filterable</FormLabel>
+                        </FormItem>
+                      )}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="ml-auto"
+                      onClick={() => attrs.remove(i)}
+                      aria-label={`Remove attribute ${i + 1}`}
+                    >
+                      <Trash2 aria-hidden="true" /> Remove
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                attrs.append({
-                  key: "",
-                  label: "",
-                  type: "text",
-                  unit: "",
-                  options: [],
-                  filterable: false,
-                  required: false,
-                })
-              }
-            >
-              <Plus aria-hidden="true" /> Add attribute
-            </Button>
-          </div>
-        </fieldset>
+              );
+            })}
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  attrs.append({
+                    key: "",
+                    label: "",
+                    type: "text",
+                    unit: "",
+                    options: [],
+                    filterable: false,
+                    required: false,
+                  })
+                }
+              >
+                <Plus aria-hidden="true" /> Add attribute
+              </Button>
+            </div>
+          </fieldset>
 
-        <div className="flex gap-2">
-          <Button type="submit" disabled={pending} aria-busy={pending}>
-            {pending ? "Saving..." : editing ? "Save changes" : "Create category"}
-          </Button>
-          {editing && (
-            <DeleteButton
-              label={`category "${category!.name}"`}
-              onDelete={() => deleteCategoryAction(category!.id as string, version)}
-              onDone={() => {
-                router.push("/categories");
-                router.refresh();
-              }}
-            />
+          {!readOnly && (
+            <div className="flex gap-2">
+              <Button type="submit" disabled={pending} aria-busy={pending}>
+                {pending ? "Saving..." : editing ? "Save changes" : "Create category"}
+              </Button>
+              {editing && (
+                <DeleteButton
+                  label={`category "${category!.name}"`}
+                  onDelete={() => deleteCategoryAction(category!.id as string, version)}
+                  onDone={() => {
+                    router.push("/categories");
+                    router.refresh();
+                  }}
+                />
+              )}
+            </div>
           )}
-        </div>
-        {conflict.dialog}
+          {conflict.dialog}
+        </fieldset>
       </form>
     </Form>
   );

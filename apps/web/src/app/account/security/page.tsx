@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader } from "@stackshop/ui";
+import { DeleteAccountSection } from "@/components/account/delete-account";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { LogoutForm } from "@/components/auth/logout-form";
 import { ResendConfirmationButton } from "@/components/auth/resend-confirmation";
@@ -29,6 +30,12 @@ export default function SecurityPage() {
           <LogoutForm />
           <LogoutForm allDevices variant="destructive" />
         </div>
+      </Section>
+      <Section
+        title="Delete account"
+        description="Permanently remove your account, addresses and personal data."
+      >
+        <DeleteAccountSection />
       </Section>
     </div>
   );
