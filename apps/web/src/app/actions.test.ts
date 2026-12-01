@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { makeJwt } from "@/mocks/jwt";
+import { makeJwt } from "@stackshop/auth/testing";
 import { problem } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
 
@@ -150,7 +150,9 @@ describe("forgotPasswordAction", () => {
     server.use(
       http.post(api("/auth/forgot-password"), async ({ request }) => {
         const { email } = (await request.json()) as { email: string };
-        return email.startsWith("known") ? new HttpResponse(null, { status: 202 }) : problem(500, "X");
+        return email.startsWith("known")
+          ? new HttpResponse(null, { status: 202 })
+          : problem(500, "X");
       }),
     );
     const known = await forgotPasswordAction({ email: "known@example.com" });
@@ -178,7 +180,9 @@ describe("resetPasswordAction", () => {
   });
 
   it("F01_Reset_TokenInvalid_400", async () => {
-    server.use(http.post(api("/auth/reset-password"), () => problem(400, "IDENTITY_TOKEN_INVALID")));
+    server.use(
+      http.post(api("/auth/reset-password"), () => problem(400, "IDENTITY_TOKEN_INVALID")),
+    );
     const result = await resetPasswordAction(input);
     expect(result.ok).toBe(false);
     expect(result.formError).toMatch(/invalid or has expired/i);

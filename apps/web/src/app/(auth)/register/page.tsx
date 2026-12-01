@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthShell, AuthShellSkeleton } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/register-form";
-import { getCurrentUser } from "@/lib/auth/session";
-import { safeReturnUrl } from "@/lib/auth/return-url";
+import { getCurrentUser } from "@stackshop/auth/server";
+import { safeReturnUrl } from "@stackshop/auth";
 import { firstParam } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Create account" };

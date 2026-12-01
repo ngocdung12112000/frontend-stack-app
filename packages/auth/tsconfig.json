@@ -1,0 +1,5 @@
+{
+  "extends": "@stackshop/config/tsconfig.base.json",
+  "include": ["src", "*.mts", "*.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { validationFailure } from "@/lib/auth/action-helpers";
-import { fromProblem, networkFailure, type ActionResult } from "@/lib/auth/problem";
-import { createAuthedApi, getAccessToken } from "@/lib/auth/session";
+import { validationFailure } from "@stackshop/auth/server";
+import { fromProblem, networkFailure, type ActionResult } from "@stackshop/auth";
+import { createAuthedApi, getAccessToken } from "@stackshop/auth/server";
 import {
   changePasswordSchema,
   revokeSessionSchema,

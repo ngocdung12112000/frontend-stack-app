@@ -1,0 +1,36 @@
+{
+  "name": "@stackshop/auth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "StackShop shared BFF session core: cookies, JWT decode, proxy decision, refresh single-flight, ProblemDetails helpers",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ngocdung12112000/api-client": "0.3.0",
+    "server-only": "^0.0.1",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "next": "^16",
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@stackshop/config": "workspace:*",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "eslint": "^9",
+    "msw": "^3.0.7",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "typescript": "^5",
+    "vitest": "^5.1.1"
+  }
+}

@@ -76,9 +76,7 @@ export function RegisterForm({ returnUrl }: { returnUrl?: string }) {
               <FormControl>
                 <Input type="password" autoComplete="new-password" {...field} />
               </FormControl>
-              <FormDescription>
-                At least 8 characters, with a letter and a number.
-              </FormDescription>
+              <FormDescription>At least 8 characters, with a letter and a number.</FormDescription>
               <FormMessage />
             </FormItem>
           )}

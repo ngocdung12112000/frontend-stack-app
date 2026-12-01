@@ -112,7 +112,9 @@ describe("RegisterForm", () => {
     await user.type(screen.getByLabelText("Email"), "ada@example.com");
     await user.type(screen.getByLabelText("Password"), "abcdefgh");
     await user.click(screen.getByRole("button", { name: "Create account" }));
-    expect(await screen.findByText("Password must contain at least one number")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Password must contain at least one number"),
+    ).toBeInTheDocument();
     expect(actions.register).not.toHaveBeenCalled();
   });
 });

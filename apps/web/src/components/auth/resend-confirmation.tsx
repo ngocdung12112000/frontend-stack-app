@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { Button } from "@stackshop/ui";
 import { resendConfirmationAction } from "@/app/account/security/actions";
-import { SESSION_EXPIRED } from "@/lib/auth/problem";
-import { refreshUrl } from "@/lib/auth/return-url";
+import { SESSION_EXPIRED } from "@stackshop/auth";
+import { refreshUrl } from "@stackshop/auth";
 
 type Props = { variant?: "button" | "link"; returnPath?: string };
 

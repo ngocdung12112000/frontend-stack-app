@@ -44,7 +44,11 @@ export function UserMenuView({ user }: { user: MenuUser | null }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Account menu for ${user.fullName || user.email}`}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Account menu for ${user.fullName || user.email}`}
+        >
           <Avatar>
             <AvatarFallback>{initialsOf(user)}</AvatarFallback>
           </Avatar>

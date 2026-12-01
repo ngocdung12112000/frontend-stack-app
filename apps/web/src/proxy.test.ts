@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { makeJwt } from "@/mocks/jwt";
+import { makeJwt } from "@stackshop/auth/testing";
 import { config, proxy } from "./proxy";
 
 const req = (path: string, at?: string) =>

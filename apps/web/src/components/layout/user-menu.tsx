@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser } from "@stackshop/auth/server";
 import { GuestActions, UserMenuView } from "./user-menu-view";
 
 async function CurrentUserMenu() {

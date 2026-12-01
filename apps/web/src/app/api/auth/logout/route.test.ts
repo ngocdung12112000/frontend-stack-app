@@ -2,9 +2,9 @@
 import { http, HttpResponse } from "msw";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
-import { makeJwt } from "@/mocks/jwt";
+import { makeJwt } from "@stackshop/auth/testing";
 import { server } from "@/mocks/server";
-import { resetRefreshCache } from "@/lib/auth/refresh";
+import { resetRefreshCache } from "@stackshop/auth/server";
 import { POST } from "./route";
 
 const base = process.env.API_BASE_URL || "http://localhost:5000";
@@ -45,7 +45,9 @@ describe("POST /api/auth/logout", () => {
     expect(new URL(res.headers.get("location")!).pathname).toBe("/");
     const cookies = res.headers.getSetCookie();
     expect(cookies.find((c) => c.startsWith("at="))).toMatch(/Max-Age=0/i);
-    expect(cookies.find((c) => c.startsWith("rt="))).toMatch(/Path=\/api\/auth.*Max-Age=0|Max-Age=0.*Path=\/api\/auth/i);
+    expect(cookies.find((c) => c.startsWith("rt="))).toMatch(
+      /Path=\/api\/auth.*Max-Age=0|Max-Age=0.*Path=\/api\/auth/i,
+    );
   });
 
   it("F01_AC5_AllDevicesFlag_IsForwarded", async () => {
@@ -96,9 +98,7 @@ describe("POST /api/auth/logout", () => {
   });
 
   it("F01_Logout_IgnoresOpenRedirectReturnUrl", async () => {
-    const res = await POST(
-      req({ cookie: "rt=rt-1", form: { returnUrl: "https://evil.example" } }),
-    );
+    const res = await POST(req({ cookie: "rt=rt-1", form: { returnUrl: "https://evil.example" } }));
     expect(new URL(res.headers.get("location")!).host).toBe("localhost:3000");
   });
 });

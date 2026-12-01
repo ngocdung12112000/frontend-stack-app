@@ -1,7 +1,8 @@
 import type { IdentityComponents } from "@ngocdung12112000/api-client";
 import { http, HttpResponse } from "msw";
-import type { ProductPage } from "@/lib/products";
-import { makeJwt } from "./jwt";
+import type { ProductPage } from "@/lib/catalog";
+import { categoryTree, laptopDetail, laptopsCategory, toCard } from "./catalog-fixtures";
+import { makeJwt } from "@stackshop/auth/testing";
 
 /** Handlers match the gateway paths the api-client calls (absolute URLs via API_BASE_URL). */
 const base = process.env.API_BASE_URL || "http://localhost:5000";
@@ -85,7 +86,34 @@ export const identityHandlers = [
   ),
 ];
 
-export const handlers = [
-  http.get(`${base}/api/v1/products`, () => HttpResponse.json(emptyProductPage)),
-  ...identityHandlers,
+export const catalogHandlers = [
+  http.get(`${base}/api/v1/categories/tree`, () => HttpResponse.json(categoryTree)),
+  http.get(`${base}/api/v1/categories/:slug`, ({ params }) =>
+    params.slug === laptopsCategory.slug
+      ? HttpResponse.json(laptopsCategory)
+      : problem(404, "CATALOG_CATEGORY_NOT_FOUND"),
+  ),
+  http.get(`${base}/api/v1/products/:slug`, ({ params }) =>
+    params.slug === laptopDetail.slug
+      ? HttpResponse.json(laptopDetail)
+      : problem(404, "CATALOG_PRODUCT_NOT_FOUND"),
+  ),
+  http.get(`${base}/api/v1/products`, ({ request }) => {
+    const url = new URL(request.url);
+    const category = url.searchParams.get("category");
+    const page = Number(url.searchParams.get("page") ?? 1);
+    const pageSize = Number(url.searchParams.get("pageSize") ?? 8);
+    const items =
+      !category || category === "laptops" || category === "electronics"
+        ? [toCard(laptopDetail)]
+        : [];
+    return HttpResponse.json({
+      items,
+      page,
+      pageSize,
+      totalCount: items.length,
+    } satisfies ProductPage);
+  }),
 ];
+
+export const handlers = [...catalogHandlers, ...identityHandlers];

@@ -5,8 +5,8 @@ import { Suspense } from "react";
 import { Alert, AlertDescription } from "@stackshop/ui";
 import { AuthShell, AuthShellSkeleton } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
-import { getCurrentUser } from "@/lib/auth/session";
-import { safeReturnUrl } from "@/lib/auth/return-url";
+import { getCurrentUser } from "@stackshop/auth/server";
+import { safeReturnUrl } from "@stackshop/auth";
 import { firstParam } from "@/lib/search-params";
 
 export const metadata: Metadata = { title: "Log in" };
@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "Log in" };
 const NOTICES: Record<string, string> = {
   reset: "Your password has been updated. Log in with the new password.",
   registered: "Your account was created. Log in to continue.",
-  unavailable: "We could not refresh your session because the service is unavailable. Please try again.",
+  unavailable:
+    "We could not refresh your session because the service is unavailable. Please try again.",
 };
 
 export default function LoginPage(props: PageProps<"/login">) {
@@ -25,7 +26,11 @@ export default function LoginPage(props: PageProps<"/login">) {
   );
 }
 
-async function LoginContent({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
+async function LoginContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/login">["searchParams"];
+}) {
   const params = await searchParams;
   const returnUrl = safeReturnUrl(firstParam(params.returnUrl), "");
 

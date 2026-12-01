@@ -2,9 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { createServerApi } from "@/lib/api";
-import { persistSession, toTokenPair, validationFailure } from "@/lib/auth/action-helpers";
-import { fromProblem, networkFailure, type ActionFailure } from "@/lib/auth/problem";
-import { safeReturnUrl } from "@/lib/auth/return-url";
+import { persistSession, toTokenPair, validationFailure } from "@stackshop/auth/server";
+import { fromProblem, networkFailure, type ActionFailure } from "@stackshop/auth";
+import { safeReturnUrl } from "@stackshop/auth";
 import { loginSchema, type LoginInput } from "@/lib/schemas/auth";
 
 /** Returns only on failure; on success it sets the cookies and redirects. */

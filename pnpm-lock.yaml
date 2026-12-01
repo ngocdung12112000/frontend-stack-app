@@ -18,14 +18,17 @@ importers:
         specifier: ^2.5.0
         version: 2.11.12
 
-  apps/web:
+  apps/admin:
     dependencies:
       '@hookform/resolvers':
         specifier: 7.0.8
         version: 7.0.8(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.0))(zod@4.6.7)
       '@ngocdung12112000/api-client':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.3.0
+        version: 0.3.0
+      '@stackshop/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@stackshop/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -102,6 +105,137 @@ importers:
       vite-tsconfig-paths:
         specifier: ^6.1.1
         version: 6.1.1(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0))
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@20.19.43)(jsdom@31.0.1)(msw@3.0.7(@types/node@20.19.43)(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0)))(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0))
+
+  apps/web:
+    dependencies:
+      '@hookform/resolvers':
+        specifier: 7.0.8
+        version: 7.0.8(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.0))(zod@4.6.7)
+      '@ngocdung12112000/api-client':
+        specifier: 0.3.0
+        version: 0.3.0
+      '@stackshop/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@stackshop/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      lucide-react:
+        specifier: ^1.77.0
+        version: 1.77.0(@types/react@19.3.0)(react@19.3.0)
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-themes:
+        specifier: ^0.4.6
+        version: 0.4.6(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      react-dom:
+        specifier: 19.3.0
+        version: 19.3.0(react@19.3.0)
+      react-hook-form:
+        specifier: 7.92.0
+        version: 7.92.0(@types/react@19.3.0)(react@19.3.0)
+      server-only:
+        specifier: ^0.0.1
+        version: 0.0.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@stackshop/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@tailwindcss/turbopack':
+        specifier: 4.3.3
+        version: 4.3.3
+      '@testing-library/jest-dom':
+        specifier: ^8.0.0
+        version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.1(@types/node@20.19.43)(jsdom@31.0.1)(msw@3.0.7(@types/node@20.19.43)(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0)))(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0)))
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@testing-library/user-event':
+        specifier: ^14.6.13
+        version: 14.6.13(@testing-library/dom@10.4.2)
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: ^6.3.0
+        version: 6.3.0(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0))
+      eslint:
+        specifier: ^9
+        version: 9.39.5(jiti@2.7.0)
+      eslint-config-next:
+        specifier: 16.4.6
+        version: 16.4.6(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1
+      msw:
+        specifier: ^3.0.7
+        version: 3.0.7(@types/node@20.19.43)(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0))
+      tailwindcss:
+        specifier: 4.3.3
+        version: 4.3.3
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vite-tsconfig-paths:
+        specifier: ^6.1.1
+        version: 6.1.1(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0))
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@20.19.43)(jsdom@31.0.1)(msw@3.0.7(@types/node@20.19.43)(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0)))(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0))
+
+  packages/auth:
+    dependencies:
+      '@ngocdung12112000/api-client':
+        specifier: 0.3.0
+        version: 0.3.0
+      server-only:
+        specifier: ^0.0.1
+        version: 0.0.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@stackshop/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      eslint:
+        specifier: ^9
+        version: 9.39.5(jiti@2.7.0)
+      msw:
+        specifier: ^3.0.7
+        version: 3.0.7(@types/node@20.19.43)(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0))
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      typescript:
+        specifier: ^5
+        version: 5.9.3
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@20.19.43)(jsdom@31.0.1)(msw@3.0.7(@types/node@20.19.43)(typescript@5.9.3)(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0)))(vite@8.3.8(@types/node@20.19.43)(jiti@2.7.0))
@@ -231,10 +365,6 @@ packages:
     resolution: {integrity: sha512-VL220vXuyO2z3rNIQwY7ftj9UwpqOt+33sH+sBWkOekbsSR2g7EEMnOx24ZlCH0xOA3DM/33SifVFGbnJD8r/w==}
     engines: {node: '>=6.0.0'}
     hasBin: true
-
-  '@babel/runtime@7.29.14':
-    resolution: {integrity: sha512-Y5tqevQaUAZhhj82BpYMNC1ssvLQTVAfwKdm8iy8qwmhvC2/CpcAu8OC+QEtjM7pMk7knx83u1Qj8gzkicyelw==}
-    engines: {node: '>=6.9.0'}
 
   '@babel/runtime@7.29.15':
     resolution: {integrity: sha512-304gsbbGVmQc+cNGHzwHBlqepYdWLKj3VXCQBGt/EGcV7PUPfKI7kAUNW1FZEOCwlQiLvQjg1JEaAlRQ616h+Q==}
@@ -715,8 +845,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ngocdung12112000/api-client@0.2.0':
-    resolution: {integrity: sha512-a9PkXNl72jVTG0mKkmOP2h8mF8sRvH5k+IP9BRU6ITUKY/nKWcTejdhIuaP9a28Xjnz7Vo+lRsyonBsfOr0tAg==, tarball: https://npm.pkg.github.com/download/@ngocdung12112000/api-client/0.2.0/87b21516e428649735d5259c8c3c06112d6fea7f}
+  '@ngocdung12112000/api-client@0.3.0':
+    resolution: {integrity: sha512-t3B/f/DiL76pc/A1sZ0uL9P8UQDJnhyrra8DvlynCTxEPqSLyYxHTydyeHv9HL6Fm3Cmgj1tsQ9j6Tbk6NiYMA==, tarball: https://npm.pkg.github.com/download/@ngocdung12112000/api-client/0.3.0/acf962df6ec421aee00ef4cd7a9027e9d2d09706}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -3424,10 +3554,6 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
-  source-map-js@1.2.2:
-    resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
-    engines: {node: '>=0.10.0'}
-
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
     engines: {node: '>=6.0.0'}
@@ -3924,8 +4050,6 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.14
 
-  '@babel/runtime@7.29.14': {}
-
   '@babel/runtime@7.29.15': {}
 
   '@babel/template@7.29.7':
@@ -4273,7 +4397,7 @@ snapshots:
   '@next/swc-win32-x64-msvc@16.4.6':
     optional: true
 
-  '@ngocdung12112000/api-client@0.2.0':
+  '@ngocdung12112000/api-client@0.3.0':
     dependencies:
       openapi-fetch: 0.17.0
 
@@ -5116,7 +5240,7 @@ snapshots:
       jiti: 2.7.0
       lightningcss: 1.32.0
       magic-string: 0.30.21
-      source-map-js: 1.2.2
+      source-map-js: 1.2.4
       tailwindcss: 4.3.3
 
   '@tailwindcss/oxide-android-arm64@4.3.3':
@@ -5202,7 +5326,7 @@ snapshots:
 
   '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@babel/runtime': 7.29.14
+      '@babel/runtime': 7.29.15
       '@testing-library/dom': 10.4.2
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
@@ -6864,7 +6988,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.2
+      source-map-js: 1.2.4
 
   postcss@8.5.33:
     dependencies:
@@ -7191,8 +7315,6 @@ snapshots:
       side-channel-weakmap: 1.0.2
 
   signal-exit@4.1.0: {}
-
-  source-map-js@1.2.2: {}
 
   source-map-js@1.2.4: {}
 

@@ -3,8 +3,8 @@
 import { AlertCircle } from "lucide-react";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { Alert, AlertDescription } from "@stackshop/ui";
-import { SESSION_EXPIRED, type ActionFailure } from "@/lib/auth/problem";
-import { refreshUrl } from "@/lib/auth/return-url";
+import { SESSION_EXPIRED, type ActionFailure } from "@stackshop/auth";
+import { refreshUrl } from "@stackshop/auth";
 
 /**
  * Applies a failed ActionResult to a react-hook-form instance: field errors go on their
