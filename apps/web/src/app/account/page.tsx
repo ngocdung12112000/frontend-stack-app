@@ -1,9 +1,9 @@
-import { BadgeCheck, MailWarning } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Card, CardContent, CardDescription, CardHeader } from "@stackshop/ui";
+import { Card, CardContent } from "@stackshop/ui";
+import { ProfileCard, type ProfileView } from "@/components/account/profile-card";
 import { LogoutForm } from "@/components/auth/logout-form";
 import { refreshUrl } from "@stackshop/auth";
 import { createAuthedApi } from "@stackshop/auth/server";
@@ -36,48 +36,22 @@ async function Profile() {
   if (!result.data) return <ProfileError />;
   const me = result.data;
 
-  const rows: [string, string][] = [
-    ["Name", me.fullName || "Not set"],
-    ["Email", me.email ?? ""],
-    ["Phone", me.phone || "Not set"],
-    ["Roles", (me.roles ?? []).join(", ") || "Customer"],
-    [
-      "Member since",
-      me.createdAt
-        ? new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(new Date(me.createdAt))
-        : "",
-    ],
-  ];
+  const profile: ProfileView = {
+    fullName: me.fullName ?? "",
+    email: me.email ?? "",
+    phone: me.phone ?? "",
+    roles: (me.roles ?? []).join(", "),
+    emailConfirmed: !!me.emailConfirmed,
+    memberSince: me.createdAt
+      ? new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(new Date(me.createdAt))
+      : "",
+  };
 
   return (
-    <Card>
-      <CardHeader>
-        <h2 className="text-xl leading-none font-semibold">Profile</h2>
-        <CardDescription className="flex items-center gap-2">
-          {me.emailConfirmed ? (
-            <>
-              <BadgeCheck className="size-4 text-emerald-600" aria-hidden="true" /> Email confirmed
-            </>
-          ) : (
-            <>
-              <MailWarning className="size-4 text-amber-600" aria-hidden="true" /> Email not
-              confirmed yet
-            </>
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-6">
-        <dl className="grid gap-3 sm:grid-cols-[10rem_1fr]">
-          {rows.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="text-sm font-medium break-words">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <LogoutForm className="w-fit" />
-      </CardContent>
-    </Card>
+    <div className="grid gap-6">
+      <ProfileCard profile={profile} />
+      <LogoutForm className="w-fit" />
+    </div>
   );
 }
 

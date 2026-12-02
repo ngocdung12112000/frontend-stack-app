@@ -338,3 +338,29 @@ describe("ProductEditor: create mode", () => {
     expect(screen.getByText("That slug is already in use.")).toBeInTheDocument();
   });
 });
+
+describe("ProductEditor: read-only mode (catalog:read without catalog:write)", () => {
+  function setupReadOnly() {
+    const user = userEvent.setup();
+    render(
+      <ProductEditor initial={sampleProduct} categories={categories} brands={brands} readOnly />,
+    );
+    return user;
+  }
+
+  it("F03_AC8_ReadOnly_HidesSaveAndStatusButtons_AndDisablesFields", () => {
+    setupReadOnly();
+    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Publish" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+    expect(screen.getByText("Read-only")).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toBeDisabled();
+  });
+
+  it("F03_AC8_ReadOnly_StillLetsTheUserBrowseTabs", async () => {
+    const user = setupReadOnly();
+    await user.click(screen.getByRole("tab", { name: "Attributes" }));
+    expect(screen.getByLabelText(/Memory \(GB\)/)).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /save/i })).not.toBeInTheDocument();
+  });
+});

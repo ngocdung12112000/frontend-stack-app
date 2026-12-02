@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canWriteCatalog, hasPermission, isStaff } from "./permissions";
+import { canReadCatalog, canWriteCatalog, hasPermission, isStaff } from "./permissions";
 
 const user = (roles: string[], permissions: string[] = []) => ({ roles, permissions });
 
@@ -17,6 +17,20 @@ describe("role and permission checks", () => {
     expect(canWriteCatalog(user(["Support"], ["catalog:write"]))).toBe(true);
     expect(canWriteCatalog(user(["Admin"], []))).toBe(true);
     expect(canWriteCatalog(null)).toBe(false);
+  });
+
+  it("F03_AC8_SupportWithCatalogRead_CanSeeButNotWrite", () => {
+    const support = user(["Support"], ["catalog:read"]);
+    expect(canReadCatalog(support)).toBe(true);
+    expect(canWriteCatalog(support)).toBe(false);
+  });
+
+  it("F03_AC8_ReadIsGrantedByWriteOrAdminRole_NotByTheSupportRoleAlone", () => {
+    expect(canReadCatalog(user(["Admin"], []))).toBe(true);
+    expect(canReadCatalog(user(["Support"], ["catalog:write"]))).toBe(true);
+    // A pre-catalog:read token for Support (no claim): nothing visible until they log in again.
+    expect(canReadCatalog(user(["Support"], []))).toBe(false);
+    expect(canReadCatalog(null)).toBe(false);
   });
 
   it("F01_Permission_MatchIsExact", () => {

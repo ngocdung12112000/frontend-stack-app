@@ -85,11 +85,21 @@ function toFormValues(
   };
 }
 
+/** Read-only editors never call the API; this is what a mutation attempt resolves to. */
+const forbiddenResult: ProductResult = {
+  ok: false,
+  code: "FORBIDDEN",
+  formError: "You have read-only access to the catalog.",
+};
+
 export function ProductEditor({
   initial,
   categories,
   brands,
+  readOnly = false,
 }: {
+  /** Support users with only catalog:read: every field and mutation control is disabled/hidden. */
+  readOnly?: boolean;
   /** null = create mode */
   initial: AdminProduct | null;
   categories: AdminCategory[];
@@ -119,18 +129,22 @@ export function ProductEditor({
     [categories, primaryCategoryId],
   );
 
-  const mutate: Mutate = useCallback(async (call) => {
-    const result = await call(versionRef.current);
-    if (result.ok && result.data) {
-      versionRef.current = result.data.version ?? versionRef.current;
-      setProduct(result.data);
-    } else if (result.code === "CATALOG_VERSION_MISMATCH") {
-      setConflict(true);
-    } else if (result.code === SESSION_EXPIRED) {
-      window.location.assign(refreshUrl(window.location.pathname));
-    }
-    return result;
-  }, []);
+  const mutate: Mutate = useCallback(
+    async (call) => {
+      if (readOnly) return forbiddenResult;
+      const result = await call(versionRef.current);
+      if (result.ok && result.data) {
+        versionRef.current = result.data.version ?? versionRef.current;
+        setProduct(result.data);
+      } else if (result.code === "CATALOG_VERSION_MISMATCH") {
+        setConflict(true);
+      } else if (result.code === SESSION_EXPIRED) {
+        window.location.assign(refreshUrl(window.location.pathname));
+      }
+      return result;
+    },
+    [readOnly],
+  );
 
   async function reload() {
     if (!product?.id) return;
@@ -214,7 +228,9 @@ export function ProductEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      {!isNew && product && <StatusBar product={product} mutate={mutate} onSaved={setSaved} />}
+      {!isNew && product && (
+        <StatusBar product={product} mutate={mutate} onSaved={setSaved} readOnly={readOnly} />
+      )}
 
       {saved && (
         <Alert variant="success" role="status">
@@ -237,183 +253,185 @@ export function ProductEditor({
         </TabsList>
 
         <Form {...form}>
-          <TabsContent value="general" className="grid gap-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="slug"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Slug</FormLabel>
-                  <FormControl>
-                    <Input placeholder="generated from the name" {...field} />
-                  </FormControl>
-                  <FormDescription>
-                    Leave empty to generate it from the name. Changing it changes the storefront
-                    URL.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl>
-                    <Textarea rows={8} {...field} />
-                  </FormControl>
-                  <FormDescription>
-                    HTML is sanitised by the API. Required to publish.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="brandId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Brand</FormLabel>
-                  <FormControl>
-                    <NativeSelect {...field}>
-                      <option value="">No brand</option>
-                      {brands.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.name}
-                          {b.isActive === false ? " (inactive)" : ""}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <fieldset className="grid gap-2">
-              <legend className="mb-1 text-sm font-medium">Categories</legend>
-              {categories.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No categories yet. Create one under Categories first.
-                </p>
-              ) : (
-                <ul className="grid gap-1 sm:grid-cols-2">
-                  {categories.map((c) => (
-                    <li key={c.id}>
-                      <label className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          className="size-4"
-                          checked={selectedCategoryIds.includes(c.id as string)}
-                          onChange={(e) => toggleCategory(c.id as string, e.target.checked)}
-                        />
-                        <span style={{ paddingLeft: `${((c.level ?? 1) - 1) * 12}px` }}>
-                          {c.name}
-                          {c.isActive === false ? " (inactive)" : ""}
-                        </span>
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </fieldset>
-            <FormField
-              control={form.control}
-              name="primaryCategoryId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Primary category</FormLabel>
-                  <FormControl>
-                    <NativeSelect
-                      value={field.value}
-                      onChange={(e) => onPrimaryChange(e.target.value)}
-                      onBlur={field.onBlur}
-                      ref={field.ref}
-                    >
-                      <option value="">Select...</option>
-                      {categories
-                        .filter((c) => selectedCategoryIds.includes(c.id as string))
-                        .map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
+          <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
+            <TabsContent value="general" className="grid gap-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="slug"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Slug</FormLabel>
+                    <FormControl>
+                      <Input placeholder="generated from the name" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Leave empty to generate it from the name. Changing it changes the storefront
+                      URL.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea rows={8} {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      HTML is sanitised by the API. Required to publish.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="brandId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Brand</FormLabel>
+                    <FormControl>
+                      <NativeSelect {...field}>
+                        <option value="">No brand</option>
+                        {brands.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name}
+                            {b.isActive === false ? " (inactive)" : ""}
                           </option>
                         ))}
-                    </NativeSelect>
-                  </FormControl>
-                  <FormDescription>
-                    Drives the breadcrumbs and the attribute form. Required to publish.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </TabsContent>
+                      </NativeSelect>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <fieldset className="grid gap-2">
+                <legend className="mb-1 text-sm font-medium">Categories</legend>
+                {categories.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No categories yet. Create one under Categories first.
+                  </p>
+                ) : (
+                  <ul className="grid gap-1 sm:grid-cols-2">
+                    {categories.map((c) => (
+                      <li key={c.id}>
+                        <label className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            className="size-4"
+                            checked={selectedCategoryIds.includes(c.id as string)}
+                            onChange={(e) => toggleCategory(c.id as string, e.target.checked)}
+                          />
+                          <span style={{ paddingLeft: `${((c.level ?? 1) - 1) * 12}px` }}>
+                            {c.name}
+                            {c.isActive === false ? " (inactive)" : ""}
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </fieldset>
+              <FormField
+                control={form.control}
+                name="primaryCategoryId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Primary category</FormLabel>
+                    <FormControl>
+                      <NativeSelect
+                        value={field.value}
+                        onChange={(e) => onPrimaryChange(e.target.value)}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
+                      >
+                        <option value="">Select...</option>
+                        {categories
+                          .filter((c) => selectedCategoryIds.includes(c.id as string))
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                      </NativeSelect>
+                    </FormControl>
+                    <FormDescription>
+                      Drives the breadcrumbs and the attribute form. Required to publish.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </TabsContent>
 
-          <TabsContent value="attributes" className="grid gap-4">
-            <p className="text-sm text-muted-foreground">
-              Fields come from the primary category&apos;s attribute schema.
-            </p>
-            <AttributeFields schema={attributeSchema} form={form} />
-          </TabsContent>
+            <TabsContent value="attributes" className="grid gap-4">
+              <p className="text-sm text-muted-foreground">
+                Fields come from the primary category&apos;s attribute schema.
+              </p>
+              <AttributeFields schema={attributeSchema} form={form} />
+            </TabsContent>
 
-          <TabsContent value="seo" className="grid gap-4">
-            <FormField
-              control={form.control}
-              name="seo.title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>SEO title</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="seo.description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>SEO description</FormLabel>
-                  <FormControl>
-                    <Textarea rows={3} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="tags"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Tags</FormLabel>
-                  <FormControl>
-                    <Input placeholder="comma, separated" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </TabsContent>
+            <TabsContent value="seo" className="grid gap-4">
+              <FormField
+                control={form.control}
+                name="seo.title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>SEO title</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="seo.description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>SEO description</FormLabel>
+                    <FormControl>
+                      <Textarea rows={3} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="tags"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tags</FormLabel>
+                    <FormControl>
+                      <Input placeholder="comma, separated" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </TabsContent>
+          </fieldset>
 
-          {(tab === "general" || tab === "attributes" || tab === "seo") && (
+          {!readOnly && (tab === "general" || tab === "attributes" || tab === "seo") && (
             <div className="mt-4 grid gap-3 border-t pt-4">
               <FormAlert message={formError} />
               <div>
@@ -426,14 +444,14 @@ export function ProductEditor({
         </Form>
 
         {product?.id && (
-          <>
+          <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
             <TabsContent value="variants">
               <VariantsPanel key={`v-${epoch}`} product={product} mutate={mutate} />
             </TabsContent>
             <TabsContent value="images">
               <ImagesPanel key={`i-${epoch}`} product={product} mutate={mutate} />
             </TabsContent>
-          </>
+          </fieldset>
         )}
       </Tabs>
 
@@ -451,10 +469,12 @@ function StatusBar({
   product,
   mutate,
   onSaved,
+  readOnly = false,
 }: {
   product: AdminProduct;
   mutate: Mutate;
   onSaved: (message: string | null) => void;
+  readOnly?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const [failureState, setFailure] = useState<{ failure: ActionFailure; version?: number } | null>(
@@ -498,17 +518,18 @@ function StatusBar({
         <Badge variant={STATUS_VARIANT[status]}>{status}</Badge>
         <span className="text-xs text-muted-foreground">version {product.version}</span>
         <div className="ml-auto flex flex-wrap gap-2">
-          {status === "Draft" && (
+          {readOnly && <Badge variant="outline">Read-only</Badge>}
+          {!readOnly && status === "Draft" && (
             <Button size="sm" onClick={() => run("publish")} disabled={pending}>
               Publish
             </Button>
           )}
-          {status === "Published" && (
+          {!readOnly && status === "Published" && (
             <Button size="sm" variant="outline" onClick={() => run("unpublish")} disabled={pending}>
               Unpublish
             </Button>
           )}
-          {status !== "Archived" && (
+          {!readOnly && status !== "Archived" && (
             <Button
               size="sm"
               variant="destructive"

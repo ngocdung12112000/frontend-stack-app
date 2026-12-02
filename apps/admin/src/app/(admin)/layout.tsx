@@ -5,7 +5,7 @@ import { isStaff, refreshUrl } from "@stackshop/auth";
 import { getCurrentUser } from "@stackshop/auth/server";
 import { AdminNav, type NavItem } from "@/components/admin-nav";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { canWriteCatalog } from "@/lib/permissions";
+import { canReadCatalog } from "@/lib/permissions";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
@@ -23,7 +23,7 @@ async function AdminShell({ children }: { children: ReactNode }) {
   // host) is signed out and told they are not authorised.
   if (!isStaff(user)) redirect("/api/auth/denied");
 
-  const items: NavItem[] = canWriteCatalog(user)
+  const items: NavItem[] = canReadCatalog(user)
     ? [
         { href: "/products", label: "Products", icon: "products" },
         { href: "/categories", label: "Categories", icon: "categories" },

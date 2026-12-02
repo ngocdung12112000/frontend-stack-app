@@ -1,9 +1,18 @@
 "use server";
 
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { validationFailure } from "@stackshop/auth/server";
-import { fromProblem, networkFailure, type ActionResult } from "@stackshop/auth";
+import {
+  clearSessionCookies,
+  fromProblem,
+  isSecureRequest,
+  networkFailure,
+  type ActionResult,
+} from "@stackshop/auth";
 import { createAuthedApi, getAccessToken } from "@stackshop/auth/server";
+import { deleteAccountSchema, type DeleteAccountInput } from "@/lib/schemas/account";
 import {
   changePasswordSchema,
   revokeSessionSchema,
@@ -63,4 +72,35 @@ export async function resendConfirmationAction(): Promise<ActionResult> {
     return networkFailure();
   }
   return { ok: true };
+}
+
+/** Where the storefront shows the "account deleted" notice. */
+const ACCOUNT_DELETED_URL = "/?notice=account-deleted";
+
+/**
+ * US-02.4: DELETE /users/me with the password. 202 means the account is gone and its tokens are
+ * dead, so the cookies are cleared here and the user is sent home with a notice. A wrong password
+ * is a 400 (not 401), so it never triggers a refresh attempt.
+ */
+export async function deleteAccountAction(input: DeleteAccountInput): Promise<ActionResult> {
+  const parsed = deleteAccountSchema.safeParse(input);
+  if (!parsed.success) return validationFailure(parsed.error);
+  if (!(await getAccessToken())) return expired();
+
+  try {
+    const { error, response } = await createAuthedApi().DELETE("/api/v1/users/me", {
+      body: { password: parsed.data.password },
+    });
+    if (!response.ok) {
+      return fromProblem(error, response, {
+        messages: { IDENTITY_INVALID_CURRENT_PASSWORD: "That password is incorrect." },
+        fieldAliases: {},
+      });
+    }
+  } catch {
+    return networkFailure();
+  }
+
+  clearSessionCookies(await cookies(), isSecureRequest(await headers()));
+  redirect(ACCOUNT_DELETED_URL);
 }

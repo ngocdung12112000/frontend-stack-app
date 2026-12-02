@@ -16,6 +16,7 @@ import {
 } from "@stackshop/ui";
 import { adminFetch } from "@/lib/admin-api";
 import { fallbackFor, PageHeader } from "@/components/page-states";
+import { WriteOnly } from "@/components/write-only";
 
 export const metadata: Metadata = { title: "Brands" };
 
@@ -25,11 +26,15 @@ export default function BrandsPage() {
       <PageHeader
         title="Brands"
         actions={
-          <Button asChild>
-            <Link href="/brands/new">
-              <Plus aria-hidden="true" /> New brand
-            </Link>
-          </Button>
+          <Suspense fallback={null}>
+            <WriteOnly>
+              <Button asChild>
+                <Link href="/brands/new">
+                  <Plus aria-hidden="true" /> New brand
+                </Link>
+              </Button>
+            </WriteOnly>
+          </Suspense>
         }
       />
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>

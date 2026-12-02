@@ -24,8 +24,8 @@ importers:
         specifier: 7.0.8
         version: 7.0.8(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.0))(zod@4.6.7)
       '@ngocdung12112000/api-client':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.4.0
+        version: 0.4.0
       '@stackshop/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -115,8 +115,8 @@ importers:
         specifier: 7.0.8
         version: 7.0.8(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.0))(zod@4.6.7)
       '@ngocdung12112000/api-client':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.4.0
+        version: 0.4.0
       '@stackshop/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -203,8 +203,8 @@ importers:
   packages/auth:
     dependencies:
       '@ngocdung12112000/api-client':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.4.0
+        version: 0.4.0
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
@@ -845,8 +845,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ngocdung12112000/api-client@0.3.0':
-    resolution: {integrity: sha512-t3B/f/DiL76pc/A1sZ0uL9P8UQDJnhyrra8DvlynCTxEPqSLyYxHTydyeHv9HL6Fm3Cmgj1tsQ9j6Tbk6NiYMA==, tarball: https://npm.pkg.github.com/download/@ngocdung12112000/api-client/0.3.0/acf962df6ec421aee00ef4cd7a9027e9d2d09706}
+  '@ngocdung12112000/api-client@0.4.0':
+    resolution: {integrity: sha512-LzTZIslT/kTqfkHbFVeJ2gYzNe1sO4mWJEvmqDeB8urxkeF+61pPGimGqKYRtZRfAOhBlAhDWTiBnryqNSMzrQ==, tarball: https://npm.pkg.github.com/download/@ngocdung12112000/api-client/0.4.0/d72a0d91b925996223b2b43226207f7fa7c1d959}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -4397,7 +4397,7 @@ snapshots:
   '@next/swc-win32-x64-msvc@16.4.6':
     optional: true
 
-  '@ngocdung12112000/api-client@0.3.0':
+  '@ngocdung12112000/api-client@0.4.0':
     dependencies:
       openapi-fetch: 0.17.0
 

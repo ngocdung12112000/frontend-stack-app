@@ -8,52 +8,48 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-  navigationMenuTriggerClass,
 } from "@stackshop/ui";
 import type { CategoryNode } from "@/lib/catalog";
 
-/** Category tree as a mega-menu (US-03.1). Roots with children open a panel; leaves are plain links. */
+/**
+ * Category tree as ONE "Categories" nav item (US-03.1). Its panel lists every root category as a
+ * column (root link, then its subcategories), so the header stays short however many roots exist.
+ */
 export function MegaMenu({ categories }: { categories: CategoryNode[] }) {
   if (categories.length === 0) return null;
   return (
     <NavigationMenu aria-label="Categories" className="hidden md:flex">
       <NavigationMenuList>
-        {categories.map((root) => {
-          const children = root.children ?? [];
-          if (children.length === 0) {
-            return (
-              <NavigationMenuItem key={root.id}>
-                <NavigationMenuLink asChild className={navigationMenuTriggerClass}>
-                  <Link href={`/c/${root.slug}`}>{root.name}</Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            );
-          }
-          return (
-            <NavigationMenuItem key={root.id}>
-              <NavigationMenuTrigger>{root.name}</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <div className="grid min-w-64 gap-3 sm:grid-cols-2">
-                  <NavigationMenuLink asChild className="font-medium sm:col-span-2">
-                    <Link href={`/c/${root.slug}`}>All {root.name}</Link>
+        <NavigationMenuItem>
+          <NavigationMenuTrigger>Categories</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <div className="grid min-w-64 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((root) => (
+                <div key={root.id} className="flex flex-col">
+                  <NavigationMenuLink asChild className="font-medium">
+                    <Link href={`/c/${root.slug}`}>{root.name}</Link>
                   </NavigationMenuLink>
-                  {children.map((child) => (
+                  {(root.children ?? []).map((child) => (
                     <div key={child.id} className="flex flex-col">
-                      <NavigationMenuLink asChild className="font-medium">
+                      <NavigationMenuLink asChild className="text-muted-foreground">
                         <Link href={`/c/${child.slug}`}>{child.name}</Link>
                       </NavigationMenuLink>
                       {(child.children ?? []).map((leaf) => (
-                        <NavigationMenuLink key={leaf.id} asChild className="text-muted-foreground">
+                        <NavigationMenuLink
+                          key={leaf.id}
+                          asChild
+                          className="pl-6 text-muted-foreground"
+                        >
                           <Link href={`/c/${leaf.slug}`}>{leaf.name}</Link>
                         </NavigationMenuLink>
                       ))}
                     </div>
                   ))}
                 </div>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
-          );
-        })}
+              ))}
+            </div>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
   );

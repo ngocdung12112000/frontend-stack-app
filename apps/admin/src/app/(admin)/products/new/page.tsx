@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Skeleton } from "@stackshop/ui";
 import { adminFetch } from "@/lib/admin-api";
-import { fallbackFor, PageHeader } from "@/components/page-states";
+import { ForbiddenPanel, fallbackFor, PageHeader } from "@/components/page-states";
+import { getCatalogAccess } from "@/lib/access";
 import { ProductEditor } from "@/components/product/product-editor";
 
 export const metadata: Metadata = { title: "New product" };
@@ -24,6 +25,7 @@ export default function NewProductPage() {
 
 async function NewProduct() {
   await connection();
+  if (!(await getCatalogAccess()).canWrite) return <ForbiddenPanel />;
   const [categories, brands] = await Promise.all([
     adminFetch((api) => api.GET("/api/v1/admin/categories")),
     adminFetch((api) => api.GET("/api/v1/admin/brands")),

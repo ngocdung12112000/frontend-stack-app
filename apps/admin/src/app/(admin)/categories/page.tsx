@@ -16,6 +16,7 @@ import {
 } from "@stackshop/ui";
 import { adminFetch } from "@/lib/admin-api";
 import { fallbackFor, PageHeader } from "@/components/page-states";
+import { WriteOnly } from "@/components/write-only";
 
 export const metadata: Metadata = { title: "Categories" };
 
@@ -26,11 +27,15 @@ export default function CategoriesPage() {
         title="Categories"
         description="Up to 3 levels. Each category defines the attribute form for its products."
         actions={
-          <Button asChild>
-            <Link href="/categories/new">
-              <Plus aria-hidden="true" /> New category
-            </Link>
-          </Button>
+          <Suspense fallback={null}>
+            <WriteOnly>
+              <Button asChild>
+                <Link href="/categories/new">
+                  <Plus aria-hidden="true" /> New category
+                </Link>
+              </Button>
+            </WriteOnly>
+          </Suspense>
         }
       />
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>

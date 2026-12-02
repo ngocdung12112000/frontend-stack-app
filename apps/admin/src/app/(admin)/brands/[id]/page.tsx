@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@stackshop/ui";
 import { adminFetch } from "@/lib/admin-api";
 import { fallbackFor, PageHeader } from "@/components/page-states";
+import { getCatalogAccess } from "@/lib/access";
 import { BrandForm } from "@/components/entity-forms";
 
 export const metadata: Metadata = { title: "Edit brand" };
@@ -19,6 +20,7 @@ export default function EditBrandPage(props: PageProps<"/brands/[id]">) {
 async function EditBrand({ params }: { params: PageProps<"/brands/[id]">["params"] }) {
   await connection();
   const { id } = await params;
+  const { canWrite } = await getCatalogAccess();
   const result = await adminFetch((api) =>
     api.GET("/api/v1/admin/brands/{id}", { params: { path: { id } } }),
   );
@@ -27,7 +29,7 @@ async function EditBrand({ params }: { params: PageProps<"/brands/[id]">["params
     <>
       <PageHeader title={result.data.name ?? "Brand"} />
       {/* Keyed by version so "Reload" (router.refresh) remounts the form with fresh values. */}
-      <BrandForm key={`${id}-${result.data.version}`} brand={result.data} />
+      <BrandForm key={`${id}-${result.data.version}`} brand={result.data} readOnly={!canWrite} />
     </>
   );
 }

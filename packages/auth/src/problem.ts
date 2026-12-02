@@ -42,6 +42,9 @@ export const errorMessages: Record<string, string> = {
   IDENTITY_INVALID_CURRENT_PASSWORD: "Your current password is incorrect.",
   IDENTITY_VALIDATION_FAILED: "Please check the highlighted fields and try again.",
   IDENTITY_SESSION_NOT_FOUND: "That session no longer exists.",
+  IDENTITY_ADDRESS_LIMIT_REACHED:
+    "You have reached the limit of 10 saved addresses. Delete one to add another.",
+  IDENTITY_ADDRESS_NOT_FOUND: "That address no longer exists. Please refresh the page.",
   [SESSION_EXPIRED]: "Your session has expired. Please sign in again.",
   [NETWORK_ERROR]: "We could not reach the server. Please try again in a moment.",
 };
