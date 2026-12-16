@@ -8,6 +8,8 @@ vi.mock("./category-menu", () => ({
   MobileNavWithCategories: () => null,
 }));
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 describe("SiteHeader", () => {
   it("renders brand, main navigation and cart link", () => {
     render(<SiteHeader />);

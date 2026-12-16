@@ -6,13 +6,13 @@ pnpm 11 + Turborepo workspace. Default-scaffold approach: stock create-next-app 
 
 ## Layout
 
-| Path              | Package             | Contents                                                                                                                                                                 |
-| ----------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/web`        | `web`               | Storefront. `src/app` (App Router, `(shop)` route group: home, `/c/[slug]`, `/p/[slug]`), `src/components/{layout,theme,catalog,auth}`, `src/lib` (`catalog.ts` = cached data layer) |
-| `apps/admin`      | `admin`             | Back-office on :3001 (staff only, F01 AC-8). Products/categories/brands, dynamic attribute form, variant matrix, If-Match + conflict dialog |
+| Path              | Package             | Contents                                                                                                                                                                                                                                                               |
+| ----------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`        | `web`               | Storefront. `src/app` (App Router, `(shop)` route group: home, `/c/[slug]`, `/p/[slug]`, `/search`), `src/components/{layout,theme,catalog,auth}`, `src/lib` (`catalog.ts` = cached data layer)                                                                                   |
+| `apps/admin`      | `admin`             | Back-office on :3001 (staff only, F01 AC-8). Products/categories/brands, dynamic attribute form, variant matrix, If-Match + conflict dialog                                                                                                                            |
 | `packages/auth`   | `@stackshop/auth`   | Session core shared by both apps: cookies, JWT decode, proxy decision (`protectPrefixes`/`protectAllExcept`), refresh single-flight, ProblemDetails helpers, refresh/logout route handlers. `.` is client-safe, `./server` is `server-only`, `./testing` has `makeJwt` |
-| `packages/ui`     | `@stackshop/ui`     | shadcn/ui components (Button, Sheet, DropdownMenu, Separator), `cn()`, theme tokens in `src/styles/globals.css`. Exported from `src/index.ts` (TS source, no build step) |
-| `packages/config` | `@stackshop/config` | `tsconfig.{base,nextjs,react-library}.json`, ESLint flat configs (`eslint/{base,next,react-library}`), Prettier config                                                   |
+| `packages/ui`     | `@stackshop/ui`     | shadcn/ui components (Button, Sheet, DropdownMenu, Separator), `cn()`, theme tokens in `src/styles/globals.css`. Exported from `src/index.ts` (TS source, no build step)                                                                                               |
+| `packages/config` | `@stackshop/config` | `tsconfig.{base,nextjs,react-library}.json`, ESLint flat configs (`eslint/{base,next,react-library}`), Prettier config                                                                                                                                                 |
 
 ## Commands (run from the repo root)
 
@@ -41,7 +41,7 @@ On this Windows machine PowerShell blocks `.ps1` shims; run pnpm from bash or cm
 
 **GitHub Packages auth.** `.npmrc` only maps the `@ngocdung12112000` scope to `https://npm.pkg.github.com`. pnpm ignores `${ENV}` tokens in a project `.npmrc`, so put the token in your user-level `~/.npmrc` (or `pnpm config set`): `//npm.pkg.github.com/:_authToken=<PAT with read:packages>`. In CI, `actions/setup-node` with `registry-url` + `NODE_AUTH_TOKEN` writes that file. Never commit a token.
 
-**API client.** `@ngocdung12112000/api-client` is pinned to the published `0.4.0` from GitHub Packages (needs the PAT above). Create the client with `createStackShopClient({ baseUrl })` and call flat paths, e.g. `client.GET("/api/v1/products", { params: { query: { limit } } })`. Product lists are page-based (`items`, `page`, `pageSize`, `totalCount`). Bump with the `bump-api-client` skill.
+**API client.** `@ngocdung12112000/api-client` is pinned to the published `0.5.0` from GitHub Packages (needs the PAT above). Create the client with `createStackShopClient({ baseUrl })` and call flat paths, e.g. `client.GET("/api/v1/products", { params: { query: { limit } } })`. Product lists are page-based (`items`, `page`, `pageSize`, `totalCount`). Bump with the `bump-api-client` skill.
 
 **Server API access.** `apps/web/src/lib/api.ts` (`server-only`) builds the client from `API_BASE_URL` (default `http://localhost:5000`; see `apps/web/.env.example`). Never `NEXT_PUBLIC_*`.
 
@@ -52,6 +52,7 @@ On this Windows machine PowerShell blocks `.ps1` shims; run pnpm from bash or cm
 Runs on `pull_request` and push to `main` (superseded PR runs are cancelled). One job: checkout, `pnpm/action-setup@v6` (version from the `packageManager` field), `setup-node@v5` (Node 24, pnpm cache, `registry-url` + `scope` so `~/.npmrc`-equivalent is written), cache of `.turbo` + `apps/*/.next/cache`, `pnpm install --frozen-lockfile`, then `pnpm lint`, `typecheck`, `test`, `build`. No live gateway or `API_MOCKING` is needed (tests use MSW, build is static/PPR). Not yet exercised on GitHub; `actionlint` passes.
 
 **Package access (manual setup).** `@ngocdung12112000/api-client` is published from the `stackshop-backend` repo, so this repo's `GITHUB_TOKEN` can read it only if the package grants this repo access. Either:
+
 1. In GitHub: Packages > `api-client` > Package settings > "Manage Actions access" > add `stackshop-frontend` with Read; or
 2. Create a PAT (classic, `read:packages`) and store it as the repo secret `PACKAGES_READ_TOKEN`. The workflow uses `secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN` as `NODE_AUTH_TOKEN` for install.
 
