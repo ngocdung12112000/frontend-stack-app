@@ -1,4 +1,4 @@
-import { Search, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@stackshop/ui";
 import { mainNav, siteConfig } from "@/lib/site";
@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { CategoryMenu, MobileNavWithCategories } from "./category-menu";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
+import { SearchCommand } from "@/components/search/search-command";
 
 export function SiteHeader() {
   return (
@@ -38,26 +39,9 @@ export function SiteHeader() {
           <CategoryMenu />
         </Suspense>
 
-        {/* Placeholder: real search (F05) replaces this. */}
-        <div role="search" className="relative ml-auto hidden w-full max-w-sm sm:block">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            name="q"
-            disabled
-            aria-label="Search products"
-            placeholder="Search products (coming soon)"
-            className="h-9 w-full rounded-md border bg-background pr-3 pl-9 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-70"
-          />
-        </div>
+        <SearchCommand />
 
-        <div className="ml-auto flex items-center gap-1 sm:ml-0">
-          <Button variant="ghost" size="icon" className="sm:hidden" disabled aria-label="Search">
-            <Search className="size-5" aria-hidden="true" />
-          </Button>
+        <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" asChild>
             <Link href="/cart" aria-label="Cart, 0 items">
               <ShoppingCart className="size-5" aria-hidden="true" />
