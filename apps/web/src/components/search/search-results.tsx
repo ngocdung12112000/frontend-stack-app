@@ -12,9 +12,24 @@ import {
 
 const ring = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
+/** An attribute of the category being browsed that shoppers may filter by. */
+export type AttributeFilter = { key: string; label: string; type: string; unit?: string | null };
+
 /** A link to the same search with some of it changed. Any change goes back to page 1. */
-function hrefWith(state: SearchState, change: Partial<SearchState>): string {
-  return searchHref({ ...state, page: 1, ...change });
+type HrefWith = (change: Partial<SearchState>) => string;
+
+function valueLabel(attribute: AttributeFilter | undefined, value: string): string {
+  if (attribute?.type === "bool") return value === "true" ? "Yes" : "No";
+  return attribute?.unit ? `${value} ${attribute.unit}` : value;
+}
+
+function toggleAttribute(state: SearchState, key: string, value: string) {
+  const { [key]: selected = [], ...others } = state.attributes ?? {};
+  const next = selected.includes(value)
+    ? selected.filter((v) => v !== value)
+    : [...selected, value];
+  const attributes = next.length > 0 ? { ...others, [key]: next } : others;
+  return Object.keys(attributes).length > 0 ? attributes : undefined;
 }
 
 function FacetLink({ href, active, label }: { href: string; active: boolean; label: string }) {
@@ -38,7 +53,15 @@ function FacetLink({ href, active, label }: { href: string; active: boolean; lab
   );
 }
 
-function Filters({ state, result }: { state: SearchState; result: SearchResult }) {
+type ListingProps = {
+  state: SearchState;
+  result: SearchResult;
+  basePath: string;
+  attributes: AttributeFilter[];
+  hrefWith: HrefWith;
+};
+
+function Filters({ state, result, basePath, attributes, hrefWith }: ListingProps) {
   const counted = result.facets?.brands ?? [];
   // A selected brand stays listed even when the other filters leave it with no products.
   const missing = state.brands.filter((b) => !counted.some((f) => f.value === b));
@@ -62,7 +85,7 @@ function Filters({ state, result }: { state: SearchState; result: SearchResult }
                   key={value}
                   active={active}
                   label={`${value} (${b.count})`}
-                  href={hrefWith(state, {
+                  href={hrefWith({
                     brands: active
                       ? state.brands.filter((x) => x !== value)
                       : [...state.brands, value],
@@ -77,9 +100,16 @@ function Filters({ state, result }: { state: SearchState; result: SearchResult }
       <section>
         <h2 className="mb-2 text-sm font-semibold">Price</h2>
         {/* A plain GET form: works without JavaScript and keeps the other filters. */}
-        <form action="/search" className="flex flex-col gap-2">
+        <form action={basePath} className="flex flex-col gap-2">
           {state.q && <input type="hidden" name="q" value={state.q} />}
-          {state.category && <input type="hidden" name="category" value={state.category} />}
+          {state.category && basePath === "/search" && (
+            <input type="hidden" name="category" value={state.category} />
+          )}
+          {Object.entries(state.attributes ?? {}).flatMap(([key, values]) =>
+            values.map((v) => (
+              <input key={`${key}-${v}`} type="hidden" name={`attr.${key}`} value={v} />
+            )),
+          )}
           {state.brands.map((b) => (
             <input key={b} type="hidden" name="brand" value={b} />
           ))}
@@ -118,6 +148,37 @@ function Filters({ state, result }: { state: SearchState; result: SearchResult }
         </form>
       </section>
 
+      {attributes.map((attribute) => {
+        const found = result.facets?.attributes?.[attribute.key] ?? [];
+        const selected = state.attributes?.[attribute.key] ?? [];
+        // Like brands: a selected value stays listed even when nothing matches it any more.
+        const values = [
+          ...found,
+          ...selected
+            .filter((v) => !found.some((f) => f.value === v))
+            .map((value) => ({ value, count: 0 })),
+        ];
+        if (values.length === 0) return null;
+        return (
+          <section key={attribute.key}>
+            <h2 className="mb-1 text-sm font-semibold">{attribute.label}</h2>
+            <ul>
+              {values.map((v) => {
+                const value = v.value ?? "";
+                return (
+                  <FacetLink
+                    key={value}
+                    active={selected.includes(value)}
+                    label={`${valueLabel(attribute, value)} (${v.count})`}
+                    href={hrefWith({ attributes: toggleAttribute(state, attribute.key, value) })}
+                  />
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+
       {ratings.length > 0 && (
         <section>
           <h2 className="mb-1 text-sm font-semibold">Rating</h2>
@@ -127,7 +188,7 @@ function Filters({ state, result }: { state: SearchState; result: SearchResult }
                 key={r.from}
                 active={state.rating === r.from}
                 label={`${r.from} stars and up (${r.count})`}
-                href={hrefWith(state, { rating: state.rating === r.from ? undefined : r.from })}
+                href={hrefWith({ rating: state.rating === r.from ? undefined : r.from })}
               />
             ))}
           </ul>
@@ -137,14 +198,14 @@ function Filters({ state, result }: { state: SearchState; result: SearchResult }
   );
 }
 
-function chips(state: SearchState) {
+function chips({ state, basePath, attributes, hrefWith }: ListingProps) {
   const list: { label: string; href: string }[] = [];
-  if (state.category)
-    list.push({ label: state.category, href: hrefWith(state, { category: undefined }) });
+  if (state.category && basePath === "/search")
+    list.push({ label: state.category, href: hrefWith({ category: undefined }) });
   for (const brand of state.brands)
     list.push({
       label: brand,
-      href: hrefWith(state, { brands: state.brands.filter((b) => b !== brand) }),
+      href: hrefWith({ brands: state.brands.filter((b) => b !== brand) }),
     });
   if (state.minPrice !== undefined || state.maxPrice !== undefined)
     list.push({
@@ -154,28 +215,57 @@ function chips(state: SearchState) {
           : state.minPrice === undefined
             ? `Up to ${state.maxPrice}`
             : `${state.minPrice} – ${state.maxPrice}`,
-      href: hrefWith(state, { minPrice: undefined, maxPrice: undefined }),
+      href: hrefWith({ minPrice: undefined, maxPrice: undefined }),
     });
   if (state.rating !== undefined)
     list.push({
       label: `${state.rating} stars and up`,
-      href: hrefWith(state, { rating: undefined }),
+      href: hrefWith({ rating: undefined }),
     });
+  for (const [key, values] of Object.entries(state.attributes ?? {})) {
+    const attribute = attributes.find((a) => a.key === key);
+    for (const value of values)
+      list.push({
+        label: `${attribute?.label ?? key}: ${valueLabel(attribute, value)}`,
+        href: hrefWith({ attributes: toggleAttribute(state, key, value) }),
+      });
+  }
   return list;
 }
 
-export function SearchResults({ state, result }: { state: SearchState; result: SearchResult }) {
+/** Filters, sort, products and paging: shared by /search and the category pages (F04 section 5). */
+export function SearchResults({
+  state,
+  result,
+  basePath = "/search",
+  attributes = [],
+  popular = [],
+  emptyMessage,
+}: {
+  state: SearchState;
+  result: SearchResult;
+  basePath?: string;
+  attributes?: AttributeFilter[];
+  popular?: string[];
+  /** Shown instead of the default when there is nothing to list and no filter is on. */
+  emptyMessage?: string;
+}) {
+  const hrefWith: HrefWith = (change) => searchHref({ ...state, page: 1, ...change }, basePath);
+  const listing = { state, result, basePath, attributes, hrefWith };
+  // Without words there is nothing to be relevant to: the API lists newest first.
+  const sorts = state.q ? SEARCH_SORTS : SEARCH_SORTS.filter((s) => s.value !== "relevance");
+  const sort = !state.q && state.sort === "relevance" ? "newest" : state.sort;
   const items = result.items ?? [];
   const total = Number(result.total ?? 0);
   const pages = Math.min(Math.ceil(total / (result.pageSize || 24)), MAX_SEARCH_PAGE);
-  const active = chips(state);
+  const active = chips(listing);
   const pageLink = cn("rounded-md border px-3 py-1.5 text-sm hover:bg-accent", ring);
   const off = cn(pageLink, "pointer-events-none opacity-50");
 
   return (
     <div className="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-8">
       <aside aria-label="Filters" className="hidden lg:block">
-        <Filters state={state} result={result} />
+        <Filters {...listing} />
       </aside>
 
       <div>
@@ -184,7 +274,7 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
             Filters{active.length > 0 ? ` (${active.length})` : ""}
           </summary>
           <div className="mt-4">
-            <Filters state={state} result={result} />
+            <Filters {...listing} />
           </div>
         </details>
 
@@ -193,15 +283,15 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
             {total} product{total === 1 ? "" : "s"}
           </p>
           <nav aria-label="Sort products" className="flex flex-wrap items-center gap-2 text-sm">
-            {SEARCH_SORTS.map((s) => (
+            {sorts.map((s) => (
               <Link
                 key={s.value}
-                href={hrefWith(state, { sort: s.value })}
-                aria-current={s.value === state.sort ? "true" : undefined}
+                href={hrefWith({ sort: s.value })}
+                aria-current={s.value === sort ? "true" : undefined}
                 className={cn(
                   "rounded-full border px-3 py-1",
                   ring,
-                  s.value === state.sort
+                  s.value === sort
                     ? "border-primary bg-primary text-primary-foreground"
                     : "hover:bg-accent",
                 )}
@@ -231,7 +321,7 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
             ))}
             <li>
               <Link
-                href={searchHref({ q: state.q, brands: [], sort: state.sort, page: 1 })}
+                href={searchHref({ q: state.q, brands: [], sort: state.sort, page: 1 }, basePath)}
                 className={cn("rounded-md text-xs underline", ring)}
               >
                 Clear all
@@ -243,14 +333,16 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
         {items.length === 0 ? (
           <div className="mt-6 rounded-lg border border-dashed p-10 text-center">
             <p className="font-medium">
-              {state.q ? `No products found for “${state.q}”.` : "No products found."}
+              {state.q
+                ? `No products found for “${state.q}”.`
+                : (active.length === 0 && emptyMessage) || "No products found."}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {result.suggestion ? (
                 <>
                   Did you mean{" "}
                   <Link
-                    href={hrefWith(state, { q: result.suggestion })}
+                    href={hrefWith({ q: result.suggestion })}
                     className="font-medium text-foreground underline"
                   >
                     {result.suggestion}
@@ -261,6 +353,26 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
                 "Try another word or remove some filters."
               )}
             </p>
+            {popular.length > 0 && (
+              <div className="mt-6">
+                <p className="text-sm font-medium">Popular searches</p>
+                <ul className="mt-2 flex flex-wrap justify-center gap-2">
+                  {popular.map((q) => (
+                    <li key={q}>
+                      <Link
+                        href={searchHref({ q, brands: [], sort: "relevance", page: 1 })}
+                        className={cn(
+                          "rounded-full border px-3 py-1 text-sm hover:bg-accent",
+                          ring,
+                        )}
+                      >
+                        {q}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         ) : (
           <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
@@ -289,7 +401,7 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
             {state.page > 1 ? (
               <Link
                 rel="prev"
-                href={searchHref({ ...state, page: state.page - 1 })}
+                href={searchHref({ ...state, page: state.page - 1 }, basePath)}
                 className={pageLink}
               >
                 Previous
@@ -305,7 +417,7 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
             {state.page < pages ? (
               <Link
                 rel="next"
-                href={searchHref({ ...state, page: state.page + 1 })}
+                href={searchHref({ ...state, page: state.page + 1 }, basePath)}
                 className={pageLink}
               >
                 Next

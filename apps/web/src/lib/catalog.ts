@@ -14,22 +14,6 @@ export type CatalogResult<T> =
   { ok: true; data: T } | { ok: false; notFound: boolean; code?: string };
 
 export type ProductSort = "newest" | "price_asc" | "price_desc" | "name";
-export const PRODUCT_SORTS: readonly { value: ProductSort; label: string }[] = [
-  { value: "newest", label: "Newest" },
-  { value: "price_asc", label: "Price: low to high" },
-  { value: "price_desc", label: "Price: high to low" },
-  { value: "name", label: "Name" },
-];
-
-export function parseSort(value: string | undefined): ProductSort {
-  return PRODUCT_SORTS.some((s) => s.value === value) ? (value as ProductSort) : "newest";
-}
-
-export function parsePage(value: string | undefined): number {
-  const n = Number.parseInt(value ?? "", 10);
-  return Number.isFinite(n) && n >= 1 && n <= 10_000 ? n : 1;
-}
-
 /**
  * Cache policy. There is no backend revalidate webhook yet (F03 section 11), so entries live
  * for ~1 minute and carry tags (`product:{slug}`, `product:{id}`, `category-tree`, ...) that a

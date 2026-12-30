@@ -25,6 +25,8 @@ export type SearchState = {
   minPrice?: number;
   maxPrice?: number;
   rating?: number;
+  /** `attr.<name>` filters; absent when none is chosen. */
+  attributes?: Record<string, string[]>;
   sort: SearchSort;
   page: number;
 };
@@ -67,25 +69,41 @@ export function parseSearchState(query: Query): SearchState {
   const rating = number(query.rating, 5);
   if (rating) state.rating = rating;
 
+  const attributes = Object.entries(query)
+    .filter(([key]) => /^attr\.[a-zA-Z0-9_-]{1,40}$/.test(key))
+    .map(
+      ([key, value]) => [key.slice(5), [value ?? []].flat().filter(Boolean).slice(0, 20)] as const,
+    )
+    .filter(([, values]) => values.length > 0)
+    .slice(0, 10);
+  if (attributes.length > 0) state.attributes = Object.fromEntries(attributes);
+
   return state;
 }
 
-export function searchHref(state: SearchState): string {
+/** Anywhere but /search the category is already part of the path (`/c/<slug>`). */
+export function searchHref(state: SearchState, basePath = "/search"): string {
   const qs = new URLSearchParams();
   if (state.q) qs.set("q", state.q);
-  if (state.category) qs.set("category", state.category);
+  if (state.category && basePath === "/search") qs.set("category", state.category);
   for (const brand of state.brands) qs.append("brand", brand);
   if (state.minPrice !== undefined) qs.set("minPrice", String(state.minPrice));
   if (state.maxPrice !== undefined) qs.set("maxPrice", String(state.maxPrice));
   if (state.rating !== undefined) qs.set("rating", String(state.rating));
+  for (const [key, values] of Object.entries(state.attributes ?? {}))
+    for (const value of values) qs.append(`attr.${key}`, value);
   if (state.sort !== "relevance") qs.set("sort", state.sort);
   if (state.page > 1) qs.set("page", String(state.page));
   const s = qs.toString();
-  return s ? `/search?${s}` : "/search";
+  return s ? `${basePath}?${s}` : basePath;
 }
 
-export function toApiQuery(state: SearchState) {
+/** `facets` are the attributes to count (ADR: the web knows the category schema, search does not). */
+export function toApiQuery(state: SearchState, facets: string[] = []) {
+  const attributes = Object.entries(state.attributes ?? {}).map(([k, v]) => [`attr.${k}`, v]);
   return {
+    ...(Object.fromEntries(attributes) as Record<string, string[]>),
+    ...(facets.length > 0 && { facet: facets }),
     ...(state.q && { q: state.q }),
     ...(state.category && { category: state.category }),
     ...(state.brands.length > 0 && { brand: state.brands }),

@@ -3,20 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Alert, AlertDescription, Breadcrumbs, Skeleton } from "@stackshop/ui";
-import { Pagination, SortLinks } from "@/components/catalog/listing-controls";
-import { ProductCard } from "@/components/catalog/product-card";
 import { ProductListSkeleton } from "@/components/catalog/product-list";
-import {
-  getCategory,
-  getCategoryTree,
-  getProducts,
-  parsePage,
-  parseSort,
-  type CategoryNode,
-} from "@/lib/catalog";
-import { firstParam } from "@/lib/search-params";
-
-const PAGE_SIZE = 12;
+import { SearchResults } from "@/components/search/search-results";
+import { getCategory, getCategoryTree, type CategoryNode } from "@/lib/catalog";
+import { searchProducts } from "@/lib/search";
+import { parseSearchState } from "@/lib/search-state";
 
 export async function generateMetadata(props: PageProps<"/c/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
@@ -58,15 +49,10 @@ async function CategoryContent({
   searchParams: PageProps<"/c/[slug]">["searchParams"];
 }) {
   const { slug } = await params;
-  const query = await searchParams;
-  const sort = parseSort(firstParam(query.sort));
-  const page = parsePage(firstParam(query.page));
+  // The category comes from the path; a text search belongs to /search.
+  const state = { ...parseSearchState(await searchParams), category: slug, q: "" };
 
-  const [category, tree, products] = await Promise.all([
-    getCategory(slug),
-    getCategoryTree(),
-    getProducts({ category: slug, sort, page, pageSize: PAGE_SIZE }),
-  ]);
+  const [category, tree] = await Promise.all([getCategory(slug), getCategoryTree()]);
 
   if (!category.ok) {
     if (category.notFound) notFound(); // CATALOG_CATEGORY_NOT_FOUND
@@ -81,6 +67,20 @@ async function CategoryContent({
   }));
   const children = findNode(nodes, slug)?.children ?? [];
   const basePath = `/c/${slug}`;
+  // The attributes to filter by come from the category's own schema (at most 10, the API limit).
+  const attributes = (category.data.attributeSchema ?? [])
+    .filter((a) => a.filterable)
+    .slice(0, 10)
+    .map((a) => ({
+      key: a.key ?? "",
+      label: a.label ?? a.key ?? "",
+      type: a.type ?? "",
+      unit: a.unit,
+    }));
+  const result = await searchProducts(
+    state,
+    attributes.map((a) => a.key),
+  );
 
   return (
     <>
@@ -109,48 +109,17 @@ async function CategoryContent({
         </nav>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {products.ok
-            ? `${products.data.totalCount ?? 0} product${products.data.totalCount === 1 ? "" : "s"}`
-            : ""}
-        </p>
-        <SortLinks basePath={basePath} sort={sort} />
-      </div>
-
       <div className="mt-6">
-        {!products.ok ? (
-          <LoadError message="We could not load products right now. Please try again in a moment." />
-        ) : (products.data.items ?? []).length === 0 ? (
-          <div className="rounded-lg border border-dashed p-10 text-center">
-            <p className="font-medium">No products in this category yet.</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {page > 1 ? (
-                <Link href={basePath} className="underline">
-                  Back to the first page
-                </Link>
-              ) : (
-                "Check back soon."
-              )}
-            </p>
-          </div>
+        {result ? (
+          <SearchResults
+            state={state}
+            result={result}
+            basePath={basePath}
+            attributes={attributes}
+            emptyMessage="No products in this category yet."
+          />
         ) : (
-          <>
-            <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {(products.data.items ?? []).map((p) => (
-                <li key={p.id}>
-                  <ProductCard product={p} />
-                </li>
-              ))}
-            </ul>
-            <Pagination
-              basePath={basePath}
-              sort={sort}
-              page={products.data.page ?? page}
-              pageSize={products.data.pageSize ?? PAGE_SIZE}
-              totalCount={products.data.totalCount ?? 0}
-            />
-          </>
+          <LoadError message="We could not load products right now. Please try again in a moment." />
         )}
       </div>
     </>

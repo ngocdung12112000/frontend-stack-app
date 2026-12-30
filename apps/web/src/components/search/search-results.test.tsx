@@ -81,4 +81,65 @@ describe("SearchResults", () => {
       "/search?q=macbook",
     );
   });
+
+  const ram = { key: "ram", label: "Memory", type: "number", unit: "GB" };
+  const onCategory = (query: Record<string, string>, data: SearchResult = result) =>
+    render(
+      <SearchResults
+        state={{ ...parseSearchState(query), category: "laptops" }}
+        result={data}
+        basePath="/c/laptops"
+        attributes={[ram, { key: "touch", label: "Touch screen", type: "bool" }]}
+      />,
+    );
+  const counted: SearchResult = {
+    ...result,
+    facets: {
+      ...result.facets!,
+      attributes: { ram: [{ value: "16", count: 3 }], touch: [{ value: "true", count: 1 }] },
+    },
+  };
+
+  it("US-04.3: filters by the category's attributes, with labels, units and counts", () => {
+    onCategory({}, counted);
+    expect(screen.getAllByRole("link", { name: "16 GB (3)" })[0]).toHaveAttribute(
+      "href",
+      "/c/laptops?attr.ram=16",
+    );
+    expect(screen.getAllByRole("link", { name: "Yes (1)" })[0]).toHaveAttribute(
+      "href",
+      "/c/laptops?attr.touch=true",
+    );
+  });
+
+  it("keeps a selected attribute value listed and removable when nothing matches it", () => {
+    onCategory({ "attr.ram": "64" }, { ...counted, items: [], total: 0 });
+    expect(screen.getAllByRole("link", { name: "64 GB (0)" })[0]).toHaveAttribute(
+      "href",
+      "/c/laptops",
+    );
+    expect(screen.getByRole("link", { name: "Remove filter Memory: 64 GB" })).toHaveAttribute(
+      "href",
+      "/c/laptops",
+    );
+  });
+
+  it("has no chip for the category of a category page", () => {
+    onCategory({});
+    expect(screen.queryByRole("list", { name: "Active filters" })).not.toBeInTheDocument();
+  });
+
+  it("lists popular searches when nothing is found", () => {
+    render(
+      <SearchResults
+        state={parseSearchState({ q: "zzz" })}
+        result={{ ...result, items: [], total: 0 }}
+        popular={["macbook air"]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "macbook air" })).toHaveAttribute(
+      "href",
+      "/search?q=macbook+air",
+    );
+  });
 });
