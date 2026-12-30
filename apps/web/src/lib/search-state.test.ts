@@ -61,4 +61,23 @@ describe("search state (F04: the URL is the state)", () => {
       pageSize: 24,
     });
   });
+
+  it("reads attribute filters and writes them back", () => {
+    const state = parseSearchState({ "attr.ram": ["16", "32"], "attr.bad key": "x" });
+    expect(state.attributes).toEqual({ ram: ["16", "32"] });
+    expect(searchHref(state)).toBe("/search?attr.ram=16&attr.ram=32");
+    expect(toApiQuery(state)).toMatchObject({ "attr.ram": ["16", "32"] });
+  });
+
+  it("keeps the category in the path, not the query, on a category page", () => {
+    const state = parseSearchState({ brand: "Apple" });
+    expect(searchHref({ ...state, category: "laptops" }, "/c/laptops")).toBe(
+      "/c/laptops?brand=Apple",
+    );
+  });
+
+  it("asks the API to count the given attributes", () => {
+    expect(toApiQuery(parseSearchState({}), ["ram"])).toMatchObject({ facet: ["ram"] });
+    expect(toApiQuery(parseSearchState({}), [])).not.toHaveProperty("facet");
+  });
 });

@@ -6,7 +6,6 @@ import { buildProductJsonLd, serializeJsonLd } from "@/lib/product-jsonld";
 import { ProductGallery } from "./product-gallery";
 import { ProductPurchase } from "./product-purchase";
 import { ProductTabs, buildSpecRows } from "./product-tabs";
-import { listingHref } from "./listing-controls";
 
 const purchaseProps = {
   options: (laptopDetail.options ?? []).map((o) => ({ name: o.name, values: o.values })),
@@ -110,15 +109,5 @@ describe("PDP gallery, tabs and SEO", () => {
     const ld = buildProductJsonLd(one, "https://shop.example");
     expect(ld.offers).toMatchObject({ "@type": "Offer", price: "999.00" });
     expect(serializeJsonLd(ld)).not.toContain("</script>");
-  });
-});
-
-describe("listing URLs", () => {
-  it("F03_Listing_StateLivesInUrl_DefaultsOmitted", () => {
-    expect(listingHref("/c/laptops", {})).toBe("/c/laptops");
-    expect(listingHref("/c/laptops", { sort: "newest", page: 1 })).toBe("/c/laptops");
-    expect(listingHref("/c/laptops", { sort: "price_asc", page: 3 })).toBe(
-      "/c/laptops?sort=price_asc&page=3",
-    );
   });
 });

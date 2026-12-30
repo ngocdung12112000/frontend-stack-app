@@ -8,7 +8,12 @@ import { searchHref, type AutocompleteResult } from "@/lib/search-state";
 
 type Option = { href: string; label: string; kind: string };
 
-function optionsFrom(result: AutocompleteResult): Option[] {
+/** The API's answer, with the category names the BFF adds. */
+type Suggestions = Omit<AutocompleteResult, "categories"> & {
+  categories?: { slug?: string | null; name?: string | null }[] | null;
+};
+
+function optionsFrom(result: Suggestions): Option[] {
   return [
     ...(result.products ?? []).map((p) => ({
       href: `/p/${p.slug}`,
@@ -17,7 +22,7 @@ function optionsFrom(result: AutocompleteResult): Option[] {
     })),
     ...(result.categories ?? []).map((c) => ({
       href: `/c/${c.slug}`,
-      label: c.slug ?? "",
+      label: c.name ?? c.slug ?? "",
       kind: "Category",
     })),
     ...(result.brands ?? []).map((b) => ({

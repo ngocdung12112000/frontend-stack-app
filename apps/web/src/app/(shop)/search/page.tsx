@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Alert, AlertDescription } from "@stackshop/ui";
 import { ProductListSkeleton } from "@/components/catalog/product-list";
 import { SearchResults } from "@/components/search/search-results";
-import { searchProducts } from "@/lib/search";
+import { getPopularSearches, searchProducts } from "@/lib/search";
 import { parseSearchState } from "@/lib/search-state";
 
 export const metadata: Metadata = {
@@ -29,6 +29,7 @@ async function SearchContent({
 }) {
   const state = parseSearchState(await searchParams);
   const result = await searchProducts(state);
+  const popular = result && Number(result.total) === 0 ? await getPopularSearches() : [];
 
   return (
     <>
@@ -36,7 +37,7 @@ async function SearchContent({
         {state.q ? `Results for “${state.q}”` : "All products"}
       </h1>
       {result ? (
-        <SearchResults state={state} result={result} />
+        <SearchResults state={state} result={result} popular={popular} />
       ) : (
         <Alert variant="destructive" role="alert">
           <AlertDescription>

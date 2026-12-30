@@ -31,4 +31,29 @@ describe("GET /api/search/autocomplete", () => {
     server.use(http.get(upstream, () => HttpResponse.json({}, { status: 503 })));
     expect((await call("sam")).status).toBe(503);
   });
+
+  it("names the suggested categories from the category tree", async () => {
+    server.use(
+      http.get(upstream, () =>
+        HttpResponse.json({
+          products: [],
+          brands: [],
+          categories: [{ slug: "gaming" }, { slug: "gone" }],
+        }),
+      ),
+      http.get("http://localhost:5000/api/v1/categories/tree", () =>
+        HttpResponse.json([
+          {
+            slug: "laptops",
+            name: "Laptops",
+            children: [{ slug: "gaming", name: "Gaming laptops" }],
+          },
+        ]),
+      ),
+    );
+    expect((await (await call("gam")).json()).categories).toEqual([
+      { slug: "gaming", name: "Gaming laptops" },
+      { slug: "gone", name: "gone" },
+    ]);
+  });
 });

@@ -1,14 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { server } from "@/mocks/server";
-import {
-  getCategory,
-  getCategoryTree,
-  getProduct,
-  getProducts,
-  parsePage,
-  parseSort,
-} from "./catalog";
+import { getCategory, getCategoryTree, getProduct, getProducts } from "./catalog";
 
 const base = "http://localhost:5000";
 
@@ -52,13 +45,5 @@ describe("catalog data layer", () => {
     expect(q.get("category")).toBe("laptops");
     expect(q.get("sort")).toBe("price_asc");
     expect(q.get("page")).toBe("2");
-  });
-
-  it("F03_Listing_ParsesUntrustedSearchParams", () => {
-    expect(parseSort("bogus")).toBe("newest");
-    expect(parseSort("price_desc")).toBe("price_desc");
-    expect(parsePage("0")).toBe(1);
-    expect(parsePage("abc")).toBe(1);
-    expect(parsePage("3")).toBe(3);
   });
 });
