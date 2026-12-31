@@ -12,6 +12,7 @@ import {
   type OptionLike,
   type VariantLike,
 } from "@stackshop/ui";
+import { StockBadge, useStock } from "./stock-badge";
 
 export type PurchaseVariant = VariantLike & {
   sku?: string | null;
@@ -21,8 +22,7 @@ export type PurchaseVariant = VariantLike & {
 
 /**
  * Option -> value selection resolves a SKU, and the price follows it. Only active variants are
- * returned by the API. Stock is intentionally absent (no inventory service yet) and the prices
- * shown here are display-only: checkout re-validates them.
+ * returned by the API. Stock and prices shown here are display-only: checkout re-validates them.
  */
 export function ProductPurchase({
   options,
@@ -38,6 +38,8 @@ export function ProductPurchase({
     () => resolveVariant(options, variants, selection) as PurchaseVariant | undefined,
     [options, variants, selection],
   );
+
+  const stock = useStock(variants.flatMap((v) => (v.sku ? [v.sku] : [])));
 
   const choose = (name: string, value: string) => {
     const next = { ...selection, [name]: value };
@@ -70,6 +72,8 @@ export function ProductPurchase({
       ) : (
         <p className="text-sm text-muted-foreground">Select all options to see the price.</p>
       )}
+
+      <StockBadge availability={variant?.sku ? stock.get(variant.sku.toUpperCase()) : undefined} />
 
       {options.length > 0 && (
         <VariantPicker

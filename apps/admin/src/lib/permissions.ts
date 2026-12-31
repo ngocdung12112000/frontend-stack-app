@@ -25,5 +25,17 @@ export function canReadCatalog(user: PermUser | null) {
   return !!user && (hasPermission(user, CATALOG_READ) || canWriteCatalog(user));
 }
 
+export const INVENTORY_READ = "inventory:read";
+export const INVENTORY_WRITE = "inventory:write";
+
+/** Adjusting stock (F05); the API enforces it too. */
+export function canWriteInventory(user: PermUser | null) {
+  return !!user && (hasPermission(user, INVENTORY_WRITE) || user.roles.includes("Admin"));
+}
+
+export function canReadInventory(user: PermUser | null) {
+  return !!user && (hasPermission(user, INVENTORY_READ) || canWriteInventory(user));
+}
+
 /** F01 AC-8: only Admin and Support roles may use the back-office. */
 export { isStaff };

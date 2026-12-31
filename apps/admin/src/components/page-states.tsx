@@ -22,7 +22,7 @@ export function LoadErrorPanel({ what = "this page" }: { what?: string }) {
       <AlertCircle aria-hidden="true" />
       <AlertTitle>Could not load {what}</AlertTitle>
       <AlertDescription>
-        The catalog service did not respond as expected. Reload the page to try again.
+        The server did not respond as expected. Reload the page to try again.
       </AlertDescription>
     </Alert>
   );

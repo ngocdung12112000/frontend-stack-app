@@ -1,16 +1,21 @@
 "use client";
 
-import { Package, Tags, FolderTree, type LucideIcon } from "lucide-react";
+import { Package, Tags, FolderTree, Warehouse, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@stackshop/ui";
 
-export type NavItem = { href: string; label: string; icon: "products" | "categories" | "brands" };
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: "products" | "categories" | "brands" | "inventory";
+};
 
 const icons: Record<NavItem["icon"], LucideIcon> = {
   products: Package,
   categories: FolderTree,
   brands: Tags,
+  inventory: Warehouse,
 };
 
 /** Navigation filtered by permission upstream (the API still enforces it). */

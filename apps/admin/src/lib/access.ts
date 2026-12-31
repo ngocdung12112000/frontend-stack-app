@@ -1,6 +1,11 @@
 import "server-only";
 import { getCurrentUser } from "@stackshop/auth/server";
-import { canReadCatalog, canWriteCatalog } from "./permissions";
+import {
+  canReadCatalog,
+  canReadInventory,
+  canWriteCatalog,
+  canWriteInventory,
+} from "./permissions";
 
 /**
  * Catalog access of the signed-in staff user, from the JWT claims (display only: the API
@@ -10,4 +15,9 @@ import { canReadCatalog, canWriteCatalog } from "./permissions";
 export async function getCatalogAccess() {
   const user = await getCurrentUser();
   return { canRead: canReadCatalog(user), canWrite: canWriteCatalog(user) };
+}
+
+export async function getInventoryAccess() {
+  const user = await getCurrentUser();
+  return { canRead: canReadInventory(user), canWrite: canWriteInventory(user) };
 }
