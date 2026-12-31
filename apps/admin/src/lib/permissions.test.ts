@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canReadCatalog, canWriteCatalog, hasPermission, isStaff } from "./permissions";
+import {
+  canReadCatalog,
+  canWriteCatalog,
+  hasPermission,
+  isStaff,
+  canReadInventory,
+  canWriteInventory,
+} from "./permissions";
 
 const user = (roles: string[], permissions: string[] = []) => ({ roles, permissions });
 
@@ -36,5 +43,20 @@ describe("role and permission checks", () => {
   it("F01_Permission_MatchIsExact", () => {
     expect(hasPermission(user([], ["catalog:write"]), "catalog:write")).toBe(true);
     expect(hasPermission(user([], ["catalog:writer"]), "catalog:write")).toBe(false);
+  });
+});
+
+describe("F05 inventory access", () => {
+  const user = (permissions: string[], roles: string[] = ["Support"]) => ({ permissions, roles });
+
+  it("lets Support read but not adjust", () => {
+    expect(canReadInventory(user(["inventory:read"]))).toBe(true);
+    expect(canWriteInventory(user(["inventory:read"]))).toBe(false);
+  });
+
+  it("lets inventory:write and Admin adjust, and nobody else", () => {
+    expect(canWriteInventory(user(["inventory:write"]))).toBe(true);
+    expect(canWriteInventory(user([], ["Admin"]))).toBe(true);
+    expect(canReadInventory(user(["catalog:read"]))).toBe(false);
   });
 });

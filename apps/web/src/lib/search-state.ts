@@ -25,6 +25,8 @@ export type SearchState = {
   minPrice?: number;
   maxPrice?: number;
   rating?: number;
+  /** Only products with something available; absent when off. */
+  inStock?: true;
   /** `attr.<name>` filters; absent when none is chosen. */
   attributes?: Record<string, string[]>;
   sort: SearchSort;
@@ -69,6 +71,8 @@ export function parseSearchState(query: Query): SearchState {
   const rating = number(query.rating, 5);
   if (rating) state.rating = rating;
 
+  if (first(query.inStock) === "true") state.inStock = true;
+
   const attributes = Object.entries(query)
     .filter(([key]) => /^attr\.[a-zA-Z0-9_-]{1,40}$/.test(key))
     .map(
@@ -90,6 +94,7 @@ export function searchHref(state: SearchState, basePath = "/search"): string {
   if (state.minPrice !== undefined) qs.set("minPrice", String(state.minPrice));
   if (state.maxPrice !== undefined) qs.set("maxPrice", String(state.maxPrice));
   if (state.rating !== undefined) qs.set("rating", String(state.rating));
+  if (state.inStock) qs.set("inStock", "true");
   for (const [key, values] of Object.entries(state.attributes ?? {}))
     for (const value of values) qs.append(`attr.${key}`, value);
   if (state.sort !== "relevance") qs.set("sort", state.sort);
@@ -110,6 +115,7 @@ export function toApiQuery(state: SearchState, facets: string[] = []) {
     ...(state.minPrice !== undefined && { minPrice: state.minPrice }),
     ...(state.maxPrice !== undefined && { maxPrice: state.maxPrice }),
     ...(state.rating !== undefined && { rating: state.rating }),
+    ...(state.inStock && { inStock: true }),
     sort: state.sort,
     page: state.page,
     pageSize: SEARCH_PAGE_SIZE,

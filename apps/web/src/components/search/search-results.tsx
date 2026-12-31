@@ -73,6 +73,17 @@ function Filters({ state, result, basePath, attributes, hrefWith }: ListingProps
 
   return (
     <div className="flex flex-col gap-6">
+      <section>
+        <h2 className="mb-1 text-sm font-semibold">Availability</h2>
+        <ul>
+          <FacetLink
+            active={!!state.inStock}
+            label="In stock only"
+            href={hrefWith({ inStock: state.inStock ? undefined : true })}
+          />
+        </ul>
+      </section>
+
       {brands.length > 0 && (
         <section>
           <h2 className="mb-1 text-sm font-semibold">Brand</h2>
@@ -115,6 +126,7 @@ function Filters({ state, result, basePath, attributes, hrefWith }: ListingProps
           ))}
           {state.rating !== undefined && <input type="hidden" name="rating" value={state.rating} />}
           {state.sort !== "relevance" && <input type="hidden" name="sort" value={state.sort} />}
+          {state.inStock && <input type="hidden" name="inStock" value="true" />}
           <div className="flex items-center gap-2">
             <input
               key={`min-${state.minPrice ?? ""}`}
@@ -202,6 +214,7 @@ function chips({ state, basePath, attributes, hrefWith }: ListingProps) {
   const list: { label: string; href: string }[] = [];
   if (state.category && basePath === "/search")
     list.push({ label: state.category, href: hrefWith({ category: undefined }) });
+  if (state.inStock) list.push({ label: "In stock", href: hrefWith({ inStock: undefined }) });
   for (const brand of state.brands)
     list.push({
       label: brand,

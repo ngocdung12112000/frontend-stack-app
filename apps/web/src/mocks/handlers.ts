@@ -74,6 +74,7 @@ export const mockAddress: Schemas["AddressDto"] = {
 };
 
 export const identityHandlers = [
+  http.get("*/api/inventory/availability", () => HttpResponse.json([])),
   http.get(`${base}/api/v1/addresses`, () => HttpResponse.json([mockAddress])),
   http.post(`${base}/api/v1/addresses`, async ({ request }) =>
     HttpResponse.json(

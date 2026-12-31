@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { parseSearchState } from "@/lib/search-state";
+import { parseSearchState, toApiQuery } from "@/lib/search-state";
 import type { SearchResult } from "@/lib/search-state";
 import { SearchResults } from "./search-results";
 
@@ -141,5 +141,25 @@ describe("SearchResults", () => {
       "href",
       "/search?q=macbook+air",
     );
+  });
+});
+
+describe("F05 in-stock filter", () => {
+  it("offers 'In stock only' and keeps the other filters", () => {
+    view({ q: "phone" });
+    expect(screen.getAllByRole("link", { name: "In stock only" })[0]).toHaveAttribute(
+      "href",
+      "/search?q=phone&inStock=true",
+    );
+  });
+
+  it("shows a chip that removes it, and sends it to the API", () => {
+    view({ q: "phone", inStock: "true" });
+    expect(screen.getByRole("link", { name: "Remove filter In stock" })).toHaveAttribute(
+      "href",
+      "/search?q=phone",
+    );
+    expect(toApiQuery(parseSearchState({ inStock: "true" }))).toMatchObject({ inStock: true });
+    expect(toApiQuery(parseSearchState({ inStock: "no" }))).not.toHaveProperty("inStock");
   });
 });

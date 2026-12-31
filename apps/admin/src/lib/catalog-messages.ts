@@ -8,6 +8,11 @@ export const FORBIDDEN = "FORBIDDEN";
 export const catalogMessages: Record<string, string> = {
   [FORBIDDEN]:
     "Your account is not allowed to change the catalog. Ask an administrator for the catalog:write permission.",
+  INVENTORY_BELOW_RESERVED: "You cannot remove more units than are available.",
+  INVENTORY_CONCURRENT_UPDATE: "Someone else changed this stock at the same time. Try again.",
+  INVENTORY_INVALID_ADJUSTMENT: "That change is not allowed. Check the number of units.",
+  INVENTORY_SKU_NOT_FOUND: "That SKU has no stock row in this warehouse.",
+  INVENTORY_VALIDATION_FAILED: "Please check the highlighted fields and try again.",
   CATALOG_VERSION_MISMATCH:
     "Someone else changed this record while you were editing. Reload to see the latest version.",
   CATALOG_IF_MATCH_REQUIRED:
