@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createServerApi } from "@/lib/api";
+import { mergeGuestCart } from "@/lib/cart-server";
 import { persistSession, toTokenPair, validationFailure } from "@stackshop/auth/server";
 import { fromProblem, networkFailure, type ActionFailure } from "@stackshop/auth";
 import { safeReturnUrl } from "@stackshop/auth";
@@ -24,5 +25,6 @@ export async function loginAction(input: LoginInput, returnUrl?: string): Promis
   }
 
   await persistSession(tokens);
+  await mergeGuestCart(tokens.accessToken);
   redirect(safeReturnUrl(returnUrl, "/account"));
 }

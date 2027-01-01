@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { CartDrawer } from "@/components/cart/cart-drawer";
+import { CartProvider } from "@/components/cart/cart-provider";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -53,12 +55,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             Skip to content
           </a>
-          <SiteHeader />
-          <VerifyEmailBanner />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          <CartProvider>
+            <SiteHeader />
+            <VerifyEmailBanner />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+            <CartDrawer />
+          </CartProvider>
         </ThemeProvider>
       </body>
     </html>

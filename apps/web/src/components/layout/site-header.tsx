@@ -1,6 +1,5 @@
-import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@stackshop/ui";
+import { CartButton } from "@/components/cart/cart-provider";
 import { mainNav, siteConfig } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Suspense } from "react";
@@ -42,11 +41,7 @@ export function SiteHeader() {
         <SearchCommand />
 
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/cart" aria-label="Cart, 0 items">
-              <ShoppingCart className="size-5" aria-hidden="true" />
-            </Link>
-          </Button>
+          <CartButton />
           <ThemeToggle />
           <UserMenu />
         </div>

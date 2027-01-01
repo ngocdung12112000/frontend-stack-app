@@ -29,15 +29,24 @@ describe("proxy", () => {
     expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
   });
 
+  it("F06_GuestOpensTheCartWithoutSigningIn", () => {
+    expect(proxy(req("/cart")).headers.get("location")).toBeNull();
+  });
+
+  it("F06_SignedInUserWithAnExpiredToken_RefreshesBeforeTheCart", () => {
+    const res = proxy(req("/cart", makeJwt({ expiresInSeconds: -1 })));
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/api/auth/refresh");
+  });
+
   it("F01_ValidSession_PassesThrough", () => {
     const res = proxy(req("/account", makeJwt({ expiresInSeconds: 600 })));
     expect(res.headers.get("location")).toBeNull();
     expect(res.headers.get("x-middleware-next")).toBe("1");
   });
 
-  it("F01_Matcher_CoversAccountAndCheckout_AndSkipsPrefetches", () => {
+  it("F01_Matcher_CoversProtectedPagesAndCart_AndSkipsPrefetches", () => {
     const sources = config.matcher.map((m) => m.source);
-    expect(sources).toEqual(["/account/:path*", "/checkout/:path*"]);
+    expect(sources).toEqual(["/cart", "/account/:path*", "/checkout/:path*"]);
     for (const m of config.matcher) {
       expect(m.missing.map((x) => x.key)).toEqual(["next-router-prefetch", "purpose"]);
     }
